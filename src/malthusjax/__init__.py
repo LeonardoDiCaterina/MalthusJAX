@@ -81,10 +81,17 @@ __all__ = [
     "AbstractEngine",
     "AbstractEngineParams",
     "AbstractEvolutionState",
+    "PreparedEvolution",
+    "validate_engine_params",
     "compute_unroll_num",
     "GeneticEngine",
     "GeneticEngineParams",
     "GeneticGenerationOutput",
+    "MOEngine",
+    "MapElitesEngine",
+    "ResourceMap",
+    "ResourceMapper",
+    "compute_resource_map",
     "ScheduleType",
     "compute_scheduled_strength",
     # Logging subsystem
@@ -97,14 +104,18 @@ __all__ = [
 ]
 
 # --- 3. ENGINE (Top Level) ---
-# from .engine.diversity_engine import DiversityAwareEngine
 # --- 4. COMPOSER (Top Level) ---
 from .composer.composer import Composer
 from .engine.base import (
     AbstractEngine,
     AbstractEngineParams,
     AbstractEvolutionState,
+    PreparedEvolution,
     compute_unroll_num,
+    validate_engine_params,
 )
 from .engine.genetic_fastengine import GeneticEngine, GeneticEngineParams, GeneticGenerationOutput
+from .engine.mo.mo_engine import MOEngine
+from .engine.qd.map_elites import MapElitesEngine
+from .engine.resource_mapper import ResourceMap, ResourceMapper, compute_resource_map
 from .engine.schedules import ScheduleType, compute_scheduled_strength

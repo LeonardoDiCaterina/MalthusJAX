@@ -89,7 +89,7 @@ def _qdax_malthusjax_eval(
         # Evaluate QD
         updated_pop = dispatch_evaluate_population(qd_eval, pop, random_key)
         if has_descriptors(updated_pop):
-            descriptors = updated_pop.descriptors
+            descriptors = getattr(updated_pop, "descriptors")
         elif hasattr(updated_pop, "info") and "descriptors" in updated_pop.info:
             descriptors = updated_pop.info["descriptors"]
         else:
@@ -296,6 +296,7 @@ def build_qdax_engine(
         backend_maximizes=True,
         initial_population=init_pop,
     )  # type: ignore[call-arg]
-    adapter_engine.metric_metadata = archive_metric_metadata(maximize)
-    adapter_engine.engine.metric_metadata = adapter_engine.metric_metadata
+    adapter_engine_any: Any = adapter_engine
+    adapter_engine_any.metric_metadata = archive_metric_metadata(maximize)
+    adapter_engine_any.engine.metric_metadata = adapter_engine_any.metric_metadata
     return adapter_engine

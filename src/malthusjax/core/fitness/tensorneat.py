@@ -1,5 +1,6 @@
 from typing import Any, Callable, cast
 
+import chex
 from flax import struct
 
 from malthusjax.core.base import BasePopulation
@@ -21,7 +22,10 @@ class TensorNeatQDEvaluator(BaseQDEvaluator[TensorNeatGenome, Any, Any]):
     objective_function: Callable[..., Any] = struct.field(pytree_node=False)
 
     def evaluate_population(
-        self, population: BasePopulation[TensorNeatGenome]
+        self,
+        population: BasePopulation[TensorNeatGenome],
+        rng: chex.PRNGKey | None = None,
+        **kwargs: Any,
     ) -> TensorNeatPopulation:
         """
         Executes the objective function on the batched TensorNEAT graphs.

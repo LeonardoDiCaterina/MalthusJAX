@@ -107,7 +107,7 @@ class MLPInterpreter(BaseInterpreter[RealGenome]):
         sizes = self.layer_sizes
         return sum(sizes[i] * sizes[i + 1] + sizes[i + 1] for i in range(len(sizes) - 1))
 
-    def _get_activation_fn(self):
+    def _get_activation_fn(self) -> Any:
         """Return the JAX activation function for the configured name."""
         if self.activation == "tanh":
             return jnp.tanh

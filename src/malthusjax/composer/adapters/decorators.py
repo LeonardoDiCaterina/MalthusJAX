@@ -58,14 +58,16 @@ def adapter(
                 for k, v in kwargs.items():
                     setattr(self, k, v)
 
-                # Retrieve bridging methods
-                init_fn = getattr(self, "_adapter_init", None)
+                # Retrieve bridging methods via state_mapping (defaulting to _adapter_init/_step)
+                init_name = state_mapping.get("init", "_adapter_init")
+                init_fn = getattr(self, init_name, None)
                 if init_fn is None:
-                    raise NotImplementedError(f"Class {cls.__name__} must implement _adapter_init")
+                    raise NotImplementedError(f"Class {cls.__name__} must implement {init_name}")
 
-                step_fn = getattr(self, "_adapter_step", None)
+                step_name = state_mapping.get("step", "_adapter_step")
+                step_fn = getattr(self, step_name, None)
                 if step_fn is None:
-                    raise NotImplementedError(f"Class {cls.__name__} must implement _adapter_step")
+                    raise NotImplementedError(f"Class {cls.__name__} must implement {step_name}")
 
                 eval_translator = eval_translators.get(eval_mode)
                 if eval_translator is None:

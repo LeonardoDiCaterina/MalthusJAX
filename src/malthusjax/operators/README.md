@@ -102,7 +102,7 @@ In MalthusJAX, operators are pure functions (or `@struct.dataclass` PyTrees) des
 
 **Purpose**: Quality-Diversity (QD) emitter interface for topological, grid-based, or complex variation that bridges reproduction operators with archives and repertoires.
 
-> For the comprehensive architectural reference, mathematical contracts, and guide, see **[malthusjax.operators.emitters Reference](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/operators/emitters/README.md)**.
+> For the comprehensive architectural reference, mathematical contracts, and guide, see **[malthusjax.operators.emitters Reference](emitters/README.md)**.
 
 ### Core Protocols (`emitters/base.py`)
 - `BaseEmitter`: Universal emitter contract (`batch_size`, `num_keys()`, `init()`, `ask()`, `tell()`, `set_input_length()`).
@@ -124,7 +124,7 @@ Custom emitters can be registered using `@register_emitter("key")` and verified 
 
 ### Runnable Demonstration
 A complete standalone script demonstrating Level 2 selection, crossover, mutation, and emitters in pure JAX is available at:
-- **[examples/operators_basic_demo.py](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/operators_basic_demo.py)**
+- **[examples/operators_basic_demo.py](../../../examples/operators_basic_demo.py)**
 
 ---
 

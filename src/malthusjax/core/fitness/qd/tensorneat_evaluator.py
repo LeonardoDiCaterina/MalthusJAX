@@ -75,7 +75,10 @@ class TensorNeatQDEvaluator(BaseQDEvaluator[TensorNeatGenome, TensorNeatEvaluato
         )
 
     def evaluate_population(
-        self, population: BasePopulation[TensorNeatGenome]
+        self,
+        population: BasePopulation[TensorNeatGenome],
+        rng: chex.PRNGKey | None = None,
+        **kwargs: Any,
     ) -> QDPopulation[TensorNeatGenome]:
         """Intercepts the standard MalthusJAX evaluation flow to insert the transform phase."""
 

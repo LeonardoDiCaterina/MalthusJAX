@@ -51,8 +51,8 @@ class IslandEngineAdapter:
         self.maximize = maximize
         self.history_metrics = history_metrics
         self.step_logging = step_logging
-        self._compiled_run = None
-        self._compiled_spec = None
+        self._compiled_run: Any = None
+        self._compiled_spec: Any = None
 
     @property
     def engine(self) -> Any:
@@ -69,18 +69,26 @@ class IslandEngineAdapter:
 
         History's leading axes are (generations, islands), including remainders.
         """
-        if not isinstance(self.generations, Integral) or isinstance(self.generations, bool) or self.generations < 0:
+        if (
+            not isinstance(self.generations, Integral)
+            or isinstance(self.generations, bool)
+            or self.generations < 0
+        ):
             raise ValueError("generations must be a nonnegative integer")
         interval = self.island_model.migration_interval
         if interval <= 0:
             raise ValueError("migration_interval must be positive")
+
         def train_loop(state, index):
             evolved, history = self.island_model.evolve_one(state)
-            migrated = jax.lax.cond((index + 1) % interval == 0,
-                                   self.island_model.migrate_state, lambda x: x, evolved)
+            migrated = jax.lax.cond(
+                (index + 1) % interval == 0, self.island_model.migrate_state, lambda x: x, evolved
+            )
             return migrated, history
-        final_multi_state, history = jax.lax.scan(train_loop, init_state,
-                                                 jnp.arange(self.generations))
+
+        final_multi_state, history = jax.lax.scan(
+            train_loop, init_state, jnp.arange(self.generations)
+        )
 
         # Extract global best genome and fitness across all islands and individuals
         # final_multi_state.population.fitness shape: (num_islands, pop_size)
@@ -112,8 +120,12 @@ class IslandEngineAdapter:
         init_state = self.init_state(key)
         block_until_ready(init_state, effects=True)
         capture.initialized(init_state, self)
-        spec = (self.generations, id(self.island_model), self.island_model.migration_interval,
-                getattr(self.island_model, "num_migrants", None))
+        spec = (
+            self.generations,
+            id(self.island_model),
+            self.island_model.migration_interval,
+            getattr(self.island_model, "num_migrants", None),
+        )
         if self._compiled_spec != spec:
             self._compiled_run = jax.jit(self.run)
             self._compiled_spec = spec

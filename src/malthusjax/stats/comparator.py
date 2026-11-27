@@ -53,8 +53,12 @@ def apply_decision_rule(
 
 
 def conclusion_for(
-    kind, sidedness, decision, orientation="lower_is_better", direction="left_lt_right"
-):
+    kind: HypothesisKind,
+    sidedness: str,
+    decision: bool | None,
+    orientation: str = "lower_is_better",
+    direction: str = "left_lt_right",
+) -> str:
     if decision is None:
         return "unavailable"
     if kind == HypothesisKind.EQUIVALENCE:
@@ -66,7 +70,7 @@ def conclusion_for(
     return "difference_detected" if decision else "difference_not_detected"
 
 
-def primary_p_value(result):
+def primary_p_value(result: StatisticalComparisonResult) -> float | None:
     if result.decision_basis == "tost" and result.tost:
         return result.tost.p_value_max
     for name, test in result.tests.items():
@@ -386,7 +390,7 @@ class StatisticalComparator:
                 result.metadata.get("metric_orientation", suite.spec.metric_orientation),
                 result.metadata.get("expected_direction", suite.spec.expected_direction),
             )
-            if result.decision_basis == "tost":
+            if result.decision_basis == "tost" and result.tost is not None:
                 result.metadata["tost_equivalent_raw"] = result.tost.equivalent
                 result.metadata["tost_equivalent"] = result.decision_pass
             result.metadata.update(
@@ -861,7 +865,7 @@ def paired_dataset_from_artifacts(
     if spec.include_timing_stats:
         from ..core.timing_records import paired_timing_summary
 
-        def load_timing_rows(path):
+        def load_timing_rows(path: Path) -> dict[Any, dict[str, Any]]:
             with path.open() as stream:
                 rows = json.load(stream).get("runs", [])
             if len({row["seed"] for row in rows}) != len(rows):

@@ -393,3 +393,26 @@ def get_step_dimension_flow(
         f"     fitness:         (n,) = ({n},)",
     ]
     return "\n".join(lines)
+
+
+class ResourceMapper:
+    """Static resource-planning facade over :func:`compute_resource_map`."""
+
+    @staticmethod
+    def plan(
+        selection: Any,
+        crossover: Any,
+        mutation: Any,
+        genome_config: Any,
+        pop_size: int,
+        elitism: int = 0,
+    ) -> ResourceMap:
+        """Compute an immutable :class:`ResourceMap` before JIT compilation."""
+        return compute_resource_map(
+            selection=selection,
+            crossover=crossover,
+            mutation=mutation,
+            genome_config=genome_config,
+            pop_size=pop_size,
+            elitism=elitism,
+        )

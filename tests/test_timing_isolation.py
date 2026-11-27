@@ -55,6 +55,7 @@ def test_analyzer_prioritizes_execution_time(tmp_path):
     }
 
     from tests.timing_records_helpers import record
+
     mock_run["timing_record"] = record(0.25, seed=42)
 
     mock_data = {

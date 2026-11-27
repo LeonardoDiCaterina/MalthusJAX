@@ -1,6 +1,7 @@
 import dataclasses
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -23,7 +24,7 @@ class RegressionSpec:
     robust_cov_types: list[str] = dataclasses.field(default_factory=lambda: ["HC0", "HC1", "HC3"])
     apply_multiple_testing: bool = True
     multiple_testing_method: str = "holm"
-    transforms: dict = dataclasses.field(default_factory=dict)
+    transforms: dict[str, Any] = dataclasses.field(default_factory=dict)
     covariance: str = "HC3"
     cluster_by: list[str] | None = None
 
@@ -60,18 +61,35 @@ class OLSRegressionAnalyzer:
                     continue  # OLS scaling requires variance in D
 
                 for var in self.spec.dependent_vars:
-                    y_vals, X_dict = build_design_matrix(df_fn, dependent_var=var, **self.spec.transforms.get(var, {}))
+                    y_vals, X_dict = build_design_matrix(
+                        df_fn, dependent_var=var, **self.spec.transforms.get(var, {})
+                    )
 
-                    dataset = RegressionDataset(y=y_vals, X=X_dict, label=f"{prefix}_{var}",
+                    dataset = RegressionDataset(
+                        y=y_vals,
+                        X=X_dict,
+                        label=f"{prefix}_{var}",
                         covariance=self.spec.covariance,
-                        groups=(pd.factorize(pd.MultiIndex.from_frame(df_fn[self.spec.cluster_by]))[0] if self.spec.cluster_by else None),
-                        metadata={**df_fn.attrs,"observation_ids": df_fn[["fn_name","seed","D","P","G","is_treatment"]].to_dict("records")})
+                        groups=(
+                            pd.factorize(pd.MultiIndex.from_frame(df_fn[self.spec.cluster_by]))[0]
+                            if self.spec.cluster_by
+                            else None
+                        ),
+                        metadata={
+                            **df_fn.attrs,
+                            "observation_ids": df_fn[
+                                ["fn_name", "seed", "D", "P", "G", "is_treatment"]
+                            ].to_dict("records"),
+                        },
+                    )
 
                     try:
                         ols_res = fit_ols(dataset)
 
                         # Generate markdown diagnostic output
-                        (analysis_dir / f"{prefix}_{var}_ols_result.json").write_text(json.dumps(dataclasses.asdict(ols_res), indent=2))
+                        (analysis_dir / f"{prefix}_{var}_ols_result.json").write_text(
+                            json.dumps(dataclasses.asdict(ols_res), indent=2)
+                        )
                         md_path = analysis_dir / f"{prefix}_{var}_ols_summary.md"
                         md_path.write_text(regression_to_markdown(ols_res))
 

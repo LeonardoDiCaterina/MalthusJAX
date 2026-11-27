@@ -9,6 +9,7 @@ from malthusjax.engine.qd.map_elites import MapElitesEngine, MapElitesEnginePara
 
 def test_abstract_engine_subclass_hash_inheritance():
     """Verify that any @struct.dataclass subclass of AbstractEngine preserves identity hashing."""
+
     @struct.dataclass
     class DummyEngine(AbstractEngine):
         unhashable_leaf: any = struct.field(pytree_node=False)
@@ -45,6 +46,7 @@ def test_abstract_engine_subclass_hash_inheritance():
 
 def test_map_elites_engine_hashability_with_array_evaluator():
     """Verify MapElitesEngine hashes via id even when holding an evaluator with array leaves."""
+
     @struct.dataclass
     class DummyArrayHolder:
         model_arrays: any
@@ -69,6 +71,7 @@ def test_map_elites_engine_hashability_with_array_evaluator():
 
 def test_mo_engine_hashability_with_array_evaluator():
     """Verify MOEngine hashes via id even when holding an evaluator with array leaves."""
+
     @struct.dataclass
     class DummyArrayHolder:
         model_arrays: any

@@ -11,6 +11,7 @@ import logging
 import os
 import subprocess
 import time
+import tomllib
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -19,7 +20,6 @@ from unittest.mock import patch
 
 import jax
 import numpy as np
-import tomllib
 
 import malthusjax
 from malthusjax.benchmarking.io import write_experiment_artifacts

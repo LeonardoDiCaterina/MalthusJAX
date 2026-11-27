@@ -42,8 +42,9 @@ class BaseIslandModel(Generic[E]):
             return evolved_state
         migration_key, new_key = jax.random.split(evolved_state.rng_key[0])
         population = self.migrate(migration_key, evolved_state.population)
-        return evolved_state.replace(population=population,
-            rng_key=evolved_state.rng_key.at[0].set(new_key))
+        return evolved_state.replace(
+            population=population, rng_key=evolved_state.rng_key.at[0].set(new_key)
+        )
 
     def init_state(self, key: chex.PRNGKey) -> Any:
         """Initializes the engine perfectly mapped across independent islands."""

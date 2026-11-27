@@ -50,7 +50,13 @@ class BaseAdapterTestSuite(abc.ABC):
         """Verify the output of run_once contains exactly the required keys."""
         result = small_adapter.run_once(jr.PRNGKey(0))
         assert {"history", "summary", "timings", "timing_metadata"} <= set(result)
-        assert set(result) <= {"history", "summary", "timings", "timing_metadata", "metric_metadata"}
+        assert set(result) <= {
+            "history",
+            "summary",
+            "timings",
+            "timing_metadata",
+            "metric_metadata",
+        }
         metadata = result["timing_metadata"]
         if metadata["status"] == "valid":
             assert metadata["phase"] == "prepared_first_execution"
@@ -171,5 +177,11 @@ class BaseAdapterTestSuite(abc.ABC):
 
         result = small_adapter_mjx.run_once(jr.PRNGKey(0))
         assert {"history", "summary", "timings", "timing_metadata"} <= set(result)
-        assert set(result) <= {"history", "summary", "timings", "timing_metadata", "metric_metadata"}
+        assert set(result) <= {
+            "history",
+            "summary",
+            "timings",
+            "timing_metadata",
+            "metric_metadata",
+        }
         assert len(result["history"]) > 0

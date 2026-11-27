@@ -79,8 +79,8 @@ class MapElitesEngineAdapter:
         self.maxval = list(maxval)
         self.maximize = maximize
         self.step_logging = step_logging
-        self._run_kernel = None
-        self._run_spec = None
+        self._run_kernel: Any = None
+        self._run_spec: Any = None
 
         # Precompute CVT Voronoi centroids for static repertoire layout
         if not _HAS_QDAX or compute_cvt_centroids is None:
@@ -131,6 +131,7 @@ class MapElitesEngineAdapter:
                 lambda state: jax.lax.scan(_loop, state, None, length=self.generations)
             )
             self._run_spec = spec
+        assert self._run_kernel is not None
         prepared = self._run_kernel.lower(init_state).compile()
         capture.prepared()
         warmup_end = time.perf_counter()

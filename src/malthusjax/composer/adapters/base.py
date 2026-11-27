@@ -85,8 +85,8 @@ class UniversalAdapterEngine:
         self.backend_maximizes = backend_maximizes
         self.step_logging = step_logging
 
-        self._jit_run_loop = None
-        self._jit_run_spec = None
+        self._jit_run_loop: Any = None
+        self._jit_run_spec: Any = None
 
     def _build_jit_loop(self) -> Any:
         """Build and cache the JIT-compiled evolution loop."""
@@ -382,7 +382,11 @@ class UniversalAdapterEngine:
             "summary": summary,
             "timings": timings,
             "timing_metadata": capture.metadata(unavailable),
-            **({"metric_metadata": self.metric_metadata} if hasattr(self, "metric_metadata") else {}),
+            **(
+                {"metric_metadata": self.metric_metadata}
+                if hasattr(self, "metric_metadata")
+                else {}
+            ),
         }
 
     def get_supported_metrics(self) -> list[Any]:

@@ -1,6 +1,6 @@
 """Multi-Objective evaluator interface."""
 
-from typing import cast
+from typing import Any, cast
 
 import chex
 import jax
@@ -28,7 +28,12 @@ class BaseMOEvaluator(BaseEvaluator[G, C, D]):
         """
         raise NotImplementedError
 
-    def evaluate_population(self, population: BasePopulation[G]) -> MOPopulation:
+    def evaluate_population(
+        self,
+        population: BasePopulation[G],
+        rng: chex.PRNGKey | None = None,
+        **kwargs: Any,
+    ) -> MOPopulation:
         """Vectorized population evaluation via :func:`jax.vmap`.
 
         Evaluates fitness objectives and upgrades the standard population into

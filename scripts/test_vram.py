@@ -48,8 +48,12 @@ def run_vram_stress_test() -> None:
     print(f"JAX Version:          {jax.__version__}")
     print(f"Default Backend:      {jax.default_backend()}")
     print(f"Devices Available:    {jax.devices()}")
-    print(f"Preallocate Env Var:  {os.environ.get('XLA_PYTHON_CLIENT_PREALLOCATE', 'default (true)')}")
-    print(f"Mem Fraction Env Var: {os.environ.get('XLA_PYTHON_CLIENT_MEM_FRACTION', 'default (0.75)')}")
+    print(
+        f"Preallocate Env Var:  {os.environ.get('XLA_PYTHON_CLIENT_PREALLOCATE', 'default (true)')}"
+    )
+    print(
+        f"Mem Fraction Env Var: {os.environ.get('XLA_PYTHON_CLIENT_MEM_FRACTION', 'default (0.75)')}"
+    )
     print("-" * 70)
 
     composer = Composer.create_default()

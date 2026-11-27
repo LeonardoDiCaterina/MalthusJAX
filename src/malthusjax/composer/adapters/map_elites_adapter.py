@@ -133,7 +133,13 @@ class MapElitesEngineAdapter:
 
         num_gens = int(self.engine.engine_params.num_generations)
         history = []
-        track_keys = self.history_metrics or ["best_fitness", "mean_fitness", "std_fitness", "qd_score", "coverage"]
+        track_keys = self.history_metrics or [
+            "best_fitness",
+            "mean_fitness",
+            "std_fitness",
+            "qd_score",
+            "coverage",
+        ]
 
         sign = -1.0 if self.maximize else 1.0
 

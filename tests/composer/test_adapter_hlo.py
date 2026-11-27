@@ -219,6 +219,7 @@ class TestQDaxHLOEquivalence:
                     repertoire, emitter_state, subkey
                 )
                 from malthusjax.core.fitness.qd.metrics import archive_metrics
+
                 archive = archive_metrics(repertoire.fitnesses)
                 metrics = {
                     "best_fitness": -archive["max_fitness"],

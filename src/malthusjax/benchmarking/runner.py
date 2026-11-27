@@ -137,12 +137,14 @@ class BenchmarkRunner:
                     else "prepared_execution_repeat",
                 )
                 record["trials"].append(trial)
+
                 def objective(row: RunResult) -> dict[str, Any]:
                     return {
                         k: v
                         for k, v in row.metrics.items()
                         if k != "duration_seconds" and not k.startswith("time_")
                     }
+
                 agrees = (
                     objective(repeat) == objective(run_result)
                     and repeat.history == run_result.history

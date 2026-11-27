@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import importlib.util
+import tomllib
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import tomllib
 
 from malthusjax.stats.regression_analyzer import OLSRegressionAnalyzer, RegressionSpec
 

@@ -33,19 +33,58 @@ PROTECTED_ITEMS = {
 
 # Known temporary / scratch debug folders to purge
 SCRATCH_NAMES = {
-    "A", "B", "alg1", "alg2", "p1", "pipe1", "pipe2", "pipe_a", "pipe_b",
-    "pipeline_alpha", "roul", "tourn", "simple", "test", "test_binary",
-    "test_lightweight", "test_qdax_smoke", "test_run", "test_shapes",
-    "toy_gap_parity", "toy_gap_parity_4056", "mjx_test", "quick_experiment",
-    "engine_type_test", "es", "evosax_ga", "evosax_manual", "evosax_simple",
-    "ga", "native", "rl", "perf", "pure_native_test", "smoke_tensorneat",
-    "sphere_experiment", "sphere_bench", "neat_speciation_2",
+    "A",
+    "B",
+    "alg1",
+    "alg2",
+    "p1",
+    "pipe1",
+    "pipe2",
+    "pipe_a",
+    "pipe_b",
+    "pipeline_alpha",
+    "roul",
+    "tourn",
+    "simple",
+    "test",
+    "test_binary",
+    "test_lightweight",
+    "test_qdax_smoke",
+    "test_run",
+    "test_shapes",
+    "toy_gap_parity",
+    "toy_gap_parity_4056",
+    "mjx_test",
+    "quick_experiment",
+    "engine_type_test",
+    "es",
+    "evosax_ga",
+    "evosax_manual",
+    "evosax_simple",
+    "ga",
+    "native",
+    "rl",
+    "perf",
+    "pure_native_test",
+    "smoke_tensorneat",
+    "sphere_experiment",
+    "sphere_bench",
+    "neat_speciation_2",
 }
 
 # Large historical campaigns to organize or archive
 BENCHMARK_PREFIXES = (
-    "h1_", "h2_", "h3_", "mjx_ablate_", "mjx_f", "mjx_bf", "baseline_",
-    "evosax_baseline", "malthusjax_wrapper", "malthusjax_batched", "fitness_parity",
+    "h1_",
+    "h2_",
+    "h3_",
+    "mjx_ablate_",
+    "mjx_f",
+    "mjx_bf",
+    "baseline_",
+    "evosax_baseline",
+    "malthusjax_wrapper",
+    "malthusjax_batched",
+    "fitness_parity",
 )
 
 
@@ -66,10 +105,21 @@ def get_dir_size_mb(path: Path) -> float:
 
 def main():
     parser = argparse.ArgumentParser(description="Clean and organize MalthusJAX results/ folder.")
-    parser.add_argument("--dry-run", action="store_true", default=False, help="Show planned actions without deleting files.")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="Show planned actions without deleting files.",
+    )
     parser.add_argument("--execute", action="store_true", help="Actually execute the cleanup.")
-    parser.add_argument("--archive-benchmarks", action="store_true", help="Move large historical benchmark folders into results/_archive/.")
-    parser.add_argument("--results-dir", type=str, default="results", help="Target results directory.")
+    parser.add_argument(
+        "--archive-benchmarks",
+        action="store_true",
+        help="Move large historical benchmark folders into results/_archive/.",
+    )
+    parser.add_argument(
+        "--results-dir", type=str, default="results", help="Target results directory."
+    )
     args = parser.parse_args()
 
     results_dir = Path(args.results_dir).resolve()
@@ -150,7 +200,9 @@ def main():
     if args.archive_benchmarks and to_archive:
         archive_dir = results_dir / "_archive"
         arch_size_mb = sum(get_dir_size_mb(item) for item in to_archive)
-        print(f"\n[ARCHIVE] {len(to_archive)} benchmark campaigns (~{arch_size_mb:.1f} MB) -> {archive_dir.name}/:")
+        print(
+            f"\n[ARCHIVE] {len(to_archive)} benchmark campaigns (~{arch_size_mb:.1f} MB) -> {archive_dir.name}/:"
+        )
         for item in to_archive:
             print(f"  -> {item.name}")
         if not is_dry_run:

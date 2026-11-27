@@ -392,7 +392,7 @@ class ExperimentResult:
                     val = abs(val - optimum)
                 agg.setdefault(k, []).append(val)
 
-        summary: Dict[str, Dict[str, float]] = {}
+        summary: Dict[str, Dict[str, Any]] = {}
         for k, vals in agg.items():
             if not vals:
                 continue
@@ -606,7 +606,7 @@ class ComparisonResult:
         """
         from ..core.timing_records import timing_values
 
-        contracts = []
+        contracts: list[Any] = []
         for exp in self.pipelines.values():
             try:
                 contracts.append(timing_values(exp.runs)[1])

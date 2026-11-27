@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""RL feasibility and optional preregistered task-scoped ranking collection.
+"""Reuse one rollout across native GA, Open_ES, and QDax MAP-Elites.
 
-Run from the checkout root with PYTHONPATH=src. --smoke uses the genuine
-requested environment, P=4/G=1/H=2 and one seed unless explicitly supplied.
-No environment fallback, dependency installation or GPU selection occurs here.
+Read build_rollout_evaluators for the shared policy and the scalar and
+descriptor-bearing outputs. Then read build_search_engine to see which
+output each strategy uses. In run, the seed loop evaluates selected
+policies on fresh held-out episodes.
 """
 
 from __future__ import annotations
@@ -150,23 +151,19 @@ def execute(engine, key, initial, population_config, condition):
     )
 
 
-def run(args):
+def build_rollout_evaluators(env, args):
+    """Share one policy and rollout, adding action descriptors for MAP-Elites."""
     import jax
     import jax.numpy as jnp
-    import numpy as np
     from publication_rl import InstrumentedRLEvaluator as RLEvaluator
 
-    from malthusjax.composer.engine_factory_v2 import EngineFactory
-    from malthusjax.composer.experiment_config import ExperimentConfig
-    from malthusjax.composer.strategies.core import QDAXStrategy
     from malthusjax.core.fitness.composable.base import (
         QDOutput,
         RLActionSummaryDescriptorFn,
         ScalarOutput,
     )
     from malthusjax.core.fitness.composable.interpreters import MLPInterpreter
-    from malthusjax.core.genome.real_genome import RealGenome, RealGenomeConfig
-    from malthusjax.core.timing import block_until_ready
+    from malthusjax.core.genome.real_genome import RealGenomeConfig
 
     # Explicit observation accumulation makes this an action descriptor, not
     # the existing helper's fallback to the first policy weights.
@@ -188,21 +185,6 @@ def run(args):
                 return features  # empirical frequencies of the two discrete actions
             return jnp.clip((features + 1.0) / 2.0, 0.0, 1.0)
 
-    env = build_environment(args.environment, args.horizon)
-    write_json(
-        args.output / "environment.json",
-        {
-            "requested": args.environment,
-            "resolved_wrapper": type(env).__name__,
-            "resolved_pipeline": type(getattr(env, "backend_pipeline", None)).__name__,
-            "hopper_fallback_rejected": args.environment == "hopper",
-            "observation_dimension": env.obs_dim,
-            "action_dimension": env.action_dim,
-            "rollout_horizon": args.horizon,
-            "jax_backend": jax.default_backend(),
-            "devices": [str(device) for device in jax.devices()],
-        },
-    )
     interpreter = MLPInterpreter(
         input_dim=env.obs_dim,
         output_dim=env.action_dim,
@@ -223,6 +205,111 @@ def run(args):
         )
     )
     genome_config = RealGenomeConfig(shape=(interpreter.num_params,), bounds=(-1.0, 1.0))
+    return scalar, qd, genome_config
+
+
+def build_search_engine(
+    condition, args, seed, scalar, qd, initial, centroids, centroid_count, genome_config, row
+):
+    """Compose one search path from shared candidates and the appropriate output."""
+    from malthusjax.composer.engine_factory_v2 import EngineFactory
+    from malthusjax.composer.experiment_config import ExperimentConfig
+    from malthusjax.composer.strategies.core import QDAXStrategy
+
+    config_kwargs = dict(
+        fitness=qd if condition == "qdax_map_elites" else scalar,
+        genome_length=genome_config.shape[0],
+        pop_size=args.population,
+        generations=args.generations,
+        bounds=(-1.0, 1.0),
+        maximize=False,
+        seeds=(seed,),
+        initial_population=initial,
+    )
+    if condition in ("native_ga", "native_ga_cosine"):
+        from malthusjax.engine.schedules import (
+            ScheduleType,
+            TrackBest,
+            compute_scheduled_strength,
+        )
+        from malthusjax.operators.mutation.real import GaussianMutation
+
+        cosine = condition == "native_ga_cosine"
+        mutation = GaussianMutation(
+            mutation_rate=0.2,
+            mutation_strength=0.2,
+            schedule_type=ScheduleType.COSINE_ANNEAL if cosine else ScheduleType.CONSTANT,
+            final_strength=0.01 if cosine else 0.2,
+            max_generations=args.generations,
+        )
+        row["mutation_protocol"] = {
+            "type": "cosine" if cosine else "constant",
+            "rate": 0.2,
+            "initial_strength": 0.2,
+            "final_strength": 0.01 if cosine else 0.2,
+            "generation_strengths": [
+                float(
+                    compute_scheduled_strength(
+                        mutation.schedule_type,
+                        g,
+                        args.generations,
+                        mutation.mutation_strength,
+                        mutation.final_strength,
+                    )
+                )
+                for g in range(args.generations)
+            ],
+        }
+        config_kwargs.update(
+            backend="malthusjax",
+            elitism=0,
+            selection=f"tournament:num_selections={args.population},tournament_size=2",
+            crossover="simulated_binary:eta=15.0",
+            mutation=mutation,
+        )
+        if args.study_mode == "ranking":
+            # Historical best policy, not LIGHT's final-population approximation.
+            config_kwargs["track_best"] = TrackBest.FULL
+    elif condition == "evosax_open_es":
+        config_kwargs.update(backend="evosax", evosax_strategy="Open_ES")
+    else:
+        config_kwargs.update(
+            backend="qdax",
+            strategy=QDAXStrategy(
+                centroids=centroids,
+                num_centroids=centroid_count,
+                num_descriptors=2,
+                mutation_sigma=0.1,
+            ),
+        )
+    config = ExperimentConfig.from_quick_run_kwargs(**config_kwargs)
+    return EngineFactory.build(config)
+
+
+def run(args):
+    import jax
+    import jax.numpy as jnp
+    import numpy as np
+
+    from malthusjax.core.genome.real_genome import RealGenome
+    from malthusjax.core.timing import block_until_ready
+
+    env = build_environment(args.environment, args.horizon)
+    write_json(
+        args.output / "environment.json",
+        {
+            "requested": args.environment,
+            "resolved_wrapper": type(env).__name__,
+            "resolved_pipeline": type(getattr(env, "backend_pipeline", None)).__name__,
+            "hopper_fallback_rejected": args.environment == "hopper",
+            "observation_dimension": env.obs_dim,
+            "action_dimension": env.action_dim,
+            "rollout_horizon": args.horizon,
+            "jax_backend": jax.default_backend(),
+            "devices": [str(device) for device in jax.devices()],
+        },
+    )
+    scalar, qd, genome_config = build_rollout_evaluators(env, args)
     centroid_count = 4 if args.smoke else 64
     rows = []
     for seed in args.seeds:
@@ -231,7 +318,7 @@ def run(args):
         base = jax.random.PRNGKey(seed)
         init_key = jax.random.fold_in(base, 1101)
         initial = jax.random.uniform(
-            init_key, (args.population, interpreter.num_params), minval=-1.0, maxval=1.0
+            init_key, (args.population, genome_config.shape[0]), minval=-1.0, maxval=1.0
         )
         centroids = jax.random.uniform(jax.random.fold_in(base, 1102), (centroid_count, 2))
         initial_digest = array_hash(initial)
@@ -267,76 +354,18 @@ def run(args):
             }
             write_json(cond_dir / "result.json", row)
             try:
-                config_kwargs = dict(
-                    fitness=qd if condition == "qdax_map_elites" else scalar,
-                    genome_length=interpreter.num_params,
-                    pop_size=args.population,
-                    generations=args.generations,
-                    bounds=(-1.0, 1.0),
-                    maximize=False,
-                    seeds=(seed,),
-                    initial_population=initial,
+                engine = build_search_engine(
+                    condition,
+                    args,
+                    seed,
+                    scalar,
+                    qd,
+                    initial,
+                    centroids,
+                    centroid_count,
+                    genome_config,
+                    row,
                 )
-                if condition in ("native_ga", "native_ga_cosine"):
-                    from malthusjax.engine.schedules import (
-                        ScheduleType,
-                        TrackBest,
-                        compute_scheduled_strength,
-                    )
-                    from malthusjax.operators.mutation.real import GaussianMutation
-
-                    cosine = condition == "native_ga_cosine"
-                    mutation = GaussianMutation(
-                        mutation_rate=0.2,
-                        mutation_strength=0.2,
-                        schedule_type=ScheduleType.COSINE_ANNEAL
-                        if cosine
-                        else ScheduleType.CONSTANT,
-                        final_strength=0.01 if cosine else 0.2,
-                        max_generations=args.generations,
-                    )
-                    row["mutation_protocol"] = {
-                        "type": "cosine" if cosine else "constant",
-                        "rate": 0.2,
-                        "initial_strength": 0.2,
-                        "final_strength": 0.01 if cosine else 0.2,
-                        "generation_strengths": [
-                            float(
-                                compute_scheduled_strength(
-                                    mutation.schedule_type,
-                                    g,
-                                    args.generations,
-                                    mutation.mutation_strength,
-                                    mutation.final_strength,
-                                )
-                            )
-                            for g in range(args.generations)
-                        ],
-                    }
-                    config_kwargs.update(
-                        backend="malthusjax",
-                        elitism=0,
-                        selection=f"tournament:num_selections={args.population},tournament_size=2",
-                        crossover="simulated_binary:eta=15.0",
-                        mutation=mutation,
-                    )
-                    if args.study_mode == "ranking":
-                        # Historical best policy, not LIGHT's final-population approximation.
-                        config_kwargs["track_best"] = TrackBest.FULL
-                elif condition == "evosax_open_es":
-                    config_kwargs.update(backend="evosax", evosax_strategy="Open_ES")
-                else:
-                    config_kwargs.update(
-                        backend="qdax",
-                        strategy=QDAXStrategy(
-                            centroids=centroids,
-                            num_centroids=centroid_count,
-                            num_descriptors=2,
-                            mutation_sigma=0.1,
-                        ),
-                    )
-                config = ExperimentConfig.from_quick_run_kwargs(**config_kwargs)
-                engine = EngineFactory.build(config)
                 supplied = engine.initial_population
                 if array_hash(supplied) != initial_digest:
                     raise RuntimeError("Engine initial candidate array differs from shared block")
@@ -354,7 +383,7 @@ def run(args):
                     ):
                         raise RuntimeError(f"Nonfinite {metric} history")
                 selected = jnp.asarray(selected)
-                if selected.shape != (interpreter.num_params,) or not bool(
+                if selected.shape != (genome_config.shape[0],) or not bool(
                     jnp.all(jnp.isfinite(selected))
                 ):
                     raise RuntimeError("Selected policy has invalid shape or nonfinite parameters")

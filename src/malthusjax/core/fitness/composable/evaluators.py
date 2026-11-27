@@ -68,8 +68,8 @@ class BaseComposableEvaluator(Generic[E, T, I, O]):
         return float(jnp.nan)
 
     def evaluate(
-        self, raw_genome: Any, compiled_genome: Any, *args, **kwargs
-    ) -> tuple[chex.Array, dict]:
+        self, raw_genome: Any, compiled_genome: Any, *args: Any, **kwargs: Any
+    ) -> tuple[chex.Array, dict[str, Any]]:
         """Evaluate a single genome and return (fitness, info)."""
         raise NotImplementedError
 
@@ -78,7 +78,7 @@ class BaseComposableEvaluator(Generic[E, T, I, O]):
         population: BasePopulation,
         rng: chex.PRNGKey | None = None,
         state: Any = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> BasePopulation:
         """Vectorized stochastic or deterministic population evaluation.
 
@@ -216,7 +216,9 @@ class RLEvaluator(
                     if hasattr(leaf, "dtype") and jnp.issubdtype(leaf.dtype, jnp.floating)
                 ]
                 obs_has_nan = (
-                    jnp.any(jnp.stack([jnp.any(jnp.isnan(leaf_node)) for leaf_node in float_leaves]))
+                    jnp.any(
+                        jnp.stack([jnp.any(jnp.isnan(leaf_node)) for leaf_node in float_leaves])
+                    )
                     if float_leaves
                     else jnp.array(False, dtype=bool)
                 )
@@ -301,7 +303,7 @@ class TensorNeatEvaluator(
         population: BasePopulation,
         rng: chex.PRNGKey | None = None,
         state: Any = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> BasePopulation:
         # 1. Initialize a localized TensorNEAT State to manage PRNG for this generation
         from malthusjax.core.random import create_key
@@ -320,7 +322,7 @@ class TensorNeatEvaluator(
         transformed_pop = self.transform.transform_population(population.genes, state=tn_state)
 
         # 4. Evaluate using the TensorNEATProblemWrapper
-        problem = getattr(self.env, "problem", self.env)
+        problem: Any = getattr(self.env, "problem", self.env)
         raw_results = jax.vmap(problem.evaluate, in_axes=(None, 0, None, 0))(
             tn_state, keys, self.forward_fn, transformed_pop
         )

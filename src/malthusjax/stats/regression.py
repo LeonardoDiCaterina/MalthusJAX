@@ -52,8 +52,12 @@ def fit_ols(dataset: RegressionDataset) -> OLSResult:
         if groups.shape != y.shape or len(np.unique(groups)) < 2:
             raise ValueError("Cluster covariance requires aligned groups and at least two clusters")
         selected = model.get_robustcov_results(cov_type="cluster", groups=groups)
-    elif dataset.covariance in {"HC0","HC1","HC3","nonrobust"}:
-        selected = model if dataset.covariance == "nonrobust" else model.get_robustcov_results(cov_type=dataset.covariance)
+    elif dataset.covariance in {"HC0", "HC1", "HC3", "nonrobust"}:
+        selected = (
+            model
+            if dataset.covariance == "nonrobust"
+            else model.get_robustcov_results(cov_type=dataset.covariance)
+        )
     else:
         raise ValueError("Unsupported covariance choice")
 
@@ -85,10 +89,17 @@ def fit_ols(dataset: RegressionDataset) -> OLSResult:
         robust_p_values=robust_p_values,
         r_squared=float(model.rsquared),
         diagnostics=diagnostics,
-        label=dataset.label, adjusted_r_squared=float(model.rsquared_adj),
+        label=dataset.label,
+        adjusted_r_squared=float(model.rsquared_adj),
         standard_errors=dict(zip(df_X.columns, map(float, selected.bse))),
         t_values=dict(zip(df_X.columns, map(float, selected.tvalues))),
-        target_name=dataset.label, n_observations=len(y), features=list(df_X.columns),
-        metadata={**dataset.metadata,"covariance":dataset.covariance,"rank":int(rank),
-                  "formula":"target ~ " + " + ".join(df_X.columns)},
+        target_name=dataset.label,
+        n_observations=len(y),
+        features=list(df_X.columns),
+        metadata={
+            **dataset.metadata,
+            "covariance": dataset.covariance,
+            "rank": int(rank),
+            "formula": "target ~ " + " + ".join(df_X.columns),
+        },
     )

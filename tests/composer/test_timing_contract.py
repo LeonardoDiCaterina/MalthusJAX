@@ -190,7 +190,9 @@ def test_island_adapter_reports_unsupported_budget_timing_explicitly():
             return state
 
     for generations in (0, 2, 3, 4, 10):
-        result = IslandEngineAdapter(ToyIslands(), generations=generations).run_once(jax.random.key(42))
+        result = IslandEngineAdapter(ToyIslands(), generations=generations).run_once(
+            jax.random.key(42)
+        )
         assert result["summary"]["final_generation"] == generations
         assert result["timing_metadata"]["status"] == "valid"
         assert result["timings"]["warmup"] > 0

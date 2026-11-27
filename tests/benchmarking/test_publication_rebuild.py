@@ -57,13 +57,17 @@ def test_rebuild_from_saved_raw_inputs_is_deterministic_and_dry_run_is_readonly(
     before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in tmp_path.iterdir()}
     rebuild(*paths, policy_path, tmp_path / "out", dry_run=True)
     assert not (tmp_path / "out").exists()
-    assert before == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in tmp_path.iterdir()}
+    assert before == {
+        p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in tmp_path.iterdir()
+    }
     rebuild(*paths, policy_path, tmp_path / "a")
     rebuild(*paths, policy_path, tmp_path / "b")
-    assert (tmp_path / "a/analysis.json").read_bytes() == (tmp_path / "b/analysis.json").read_bytes()
-    assert (
-        tmp_path / "a/corrected_inference.tex"
-    ).read_bytes() == (tmp_path / "b/corrected_inference.tex").read_bytes()
+    assert (tmp_path / "a/analysis.json").read_bytes() == (
+        tmp_path / "b/analysis.json"
+    ).read_bytes()
+    assert (tmp_path / "a/corrected_inference.tex").read_bytes() == (
+        tmp_path / "b/corrected_inference.tex"
+    ).read_bytes()
     with pytest.raises(FileExistsError):
         rebuild(*paths, policy_path, tmp_path / "a")
 

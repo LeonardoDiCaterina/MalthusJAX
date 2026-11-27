@@ -72,16 +72,12 @@ class TensorNeatEmitter(AtomicEmitter):
         )
 
     def num_keys_for_sampling(self) -> int:
-        # TensorNEAT needs 2 keys if it's crossover? Wait, if it's mutation it just needs 1.
-        # But this is atomic, so we can just look at how many it splits in _sample_parents.
-        # TensorNeatMutationEmitter needs 1? We didn't split them. It's a single class `TensorNeatEmitter`.
-        # Wait, the crossover needs 2 keys to sample 2 sets of parents.
-        # It was splitting k1, k2 = jax.random.split(keys, 2) in _sample_parents.
+        """Consume two keys per generation to sample two parent batches for crossover."""
         return 2
 
-    def _sample_parents(
+    def _sample_parents(  # type: ignore[override]
         self, state: Optional[EmitterState], repertoire: Any, keys: chex.Array
-    ) -> Tuple[Any, Any]:
+    ) -> Tuple[Any, dict[str, Any], TensorNeatEmitterState]:
         """
         Tier 2 - Sampling & Data Prep.
         Extracts parent genotypes and computes batch-level mutation keys.
@@ -117,7 +113,7 @@ class TensorNeatEmitter(AtomicEmitter):
             max_conn_marker=mix_state.max_conn_marker + (self.batch_size * 3),
         )
 
-        return parents_tuple, metadata_dict, updated_state  # type: ignore[return-value]
+        return parents_tuple, metadata_dict, updated_state
 
     def _emit_one(  # type: ignore[override]
         self,
