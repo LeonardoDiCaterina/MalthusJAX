@@ -265,7 +265,7 @@ class UniversalAdapterEngine:
         def run_loop(rng: Any, state_init: Any) -> Tuple[Any, Any]:
             carry = (rng, state_init)
             metrics_history = []
-            metrics = {}
+            metrics: dict[str, Any] = {}
 
             for g in range(self.num_generations):
                 carry, metrics = scan_step(carry, g)

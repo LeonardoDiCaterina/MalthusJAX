@@ -1033,7 +1033,7 @@ class Composer:
         return composer.compare(
             pipelines=pipeline_overrides,
             seeds=seeds,
-            shared_initial_population=shared_init_pop,
+            shared_initial_population=bool(shared_init_pop),
             pop_seed=pop_seed,
             trace_dir=trace_dir,
             data_config=data_registry,

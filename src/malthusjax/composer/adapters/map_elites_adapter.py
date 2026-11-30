@@ -160,7 +160,7 @@ class MapElitesEngineAdapter:
             }
 
         for g in range(num_gens if options.collect_history else 0):
-            gen_stats = {"generation": g + 1}
+            gen_stats: dict[str, Any] = {"generation": g + 1}
             for k in track_keys:
                 if k not in unavailable_metrics and hasattr(scan_history, k):
                     val = getattr(scan_history, k)[g]

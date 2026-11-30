@@ -5,7 +5,7 @@ MalthusJAX: High-Performance Evolutionary Computation in JAX.
 __version__ = "0.2.0"
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .composer import Composer
@@ -125,7 +125,7 @@ from .engine.resource_mapper import ResourceMap, ResourceMapper, compute_resourc
 from .engine.schedules import ScheduleType, compute_scheduled_strength
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     if name == "skill":
         from importlib import import_module
 

@@ -16,7 +16,7 @@ import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, cast
 
 import chex
 import jax
@@ -55,8 +55,9 @@ class BenchmarkRunner:
     artifact_options: RunArtifactOptions | None = None
 
     def _output_options(self) -> EngineOutputOptions:
-        return self.engine_outputs or getattr(
-            self.engine, "default_output_options", EngineOutputOptions()
+        return self.engine_outputs or cast(
+            EngineOutputOptions,
+            getattr(self.engine, "default_output_options", EngineOutputOptions()),
         )
 
     def _artifact_options(self) -> RunArtifactOptions:
@@ -368,12 +369,14 @@ class BenchmarkRunner:
                     "population_fingerprint",
                     "population_sha256" in initialization,
                 ),
-
             ):
                 if requested and not available:
                     unavailable_outputs.setdefault(name, "Engine did not supply this output")
             artifacts = {}
-            for name, requested in (("archive", options.export_archive), ("pareto", options.export_pareto)):
+            for name, requested in (
+                ("archive", options.export_archive),
+                ("pareto", options.export_pareto),
+            ):
                 if not requested:
                     continue
                 payload = engine_result.get(name)
@@ -388,7 +391,7 @@ class BenchmarkRunner:
                 try:
                     with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
                         temporary = Path(stream.name)
-                        np.savez_compressed(stream, **payload)
+                        np.savez_compressed(stream, **cast(dict[str, Any], payload))
                     temporary.replace(path)
                 finally:
                     if temporary is not None:

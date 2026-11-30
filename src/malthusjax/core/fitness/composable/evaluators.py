@@ -8,7 +8,7 @@ Provides:
 These evaluators follow the four-axis decomposition:
   Evaluator = Problem(TaskType × Environment × Transform × Interpreter) × Output
 
-See docs/evaluator_design.md for the full design.
+See docs/source/evaluator_design.md for the full design.
 """
 
 from __future__ import annotations

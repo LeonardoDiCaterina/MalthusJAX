@@ -122,6 +122,7 @@ class IslandEngineAdapter:
     ) -> Dict[str, Any]:
         """Preserve the legacy metric-only runner entry point."""
         from malthusjax.composer.engine_protocol import EngineOutputOptions
+
         return self._run(
             key, EngineOutputOptions(capture_solution=False), step_logging, legacy=True
         )
@@ -188,7 +189,7 @@ class IslandEngineAdapter:
                 if hasattr(history, name)
             }
             for generation in range(self.generations):
-                row = {"generation": generation + 1}
+                row: dict[str, Any] = {"generation": generation + 1}
                 for name, values in columns.items():
                     per_island = values[generation]
                     if name == "best_fitness":

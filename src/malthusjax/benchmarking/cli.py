@@ -40,7 +40,7 @@ def _dump_results(comparison: Any, out_dir: Path, config_path: Path) -> None:
     data_dir.mkdir(exist_ok=True)
 
     manifest: dict[str, Any] = {"schema_version": 1, "pipelines": {}}
-    history_rows = []
+    history_rows: list[dict[str, Any]] = []
     csv_enabled = False
     for name, experiment in comparison.pipelines.items():
         _validate_pipeline_name(name)

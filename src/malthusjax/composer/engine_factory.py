@@ -170,7 +170,8 @@ class GeneticEngineAdapter:
 
         track_keys = self.history_metrics or ["best_fitness", "mean_fitness", "std_fitness"]
 
-        track_metrics = self.genetic_engine.engine_params.track_metrics
+        engine_params: Any = self.genetic_engine.engine_params
+        track_metrics = engine_params.track_metrics
         unavailable_metrics = {}
         if track_metrics == TrackMetrics.NONE:
             unavailable_metrics["mean_fitness"] = "Mean fitness tracking disabled"
@@ -209,7 +210,7 @@ class GeneticEngineAdapter:
             from jax.flatten_util import ravel_pytree
 
             best_genome_flat, _ = ravel_pytree(final_state.best_genome)
-            best_seen = self.genetic_engine.engine_params.track_best == TrackBest.FULL
+            best_seen = engine_params.track_best == TrackBest.FULL
             solution = {
                 "representation": "encoded_genome",
                 "selection_scope": "best_seen" if best_seen else "final_population_best",

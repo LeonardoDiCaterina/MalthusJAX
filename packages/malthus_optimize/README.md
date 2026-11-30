@@ -235,7 +235,6 @@ EvoSAX strategy, constant mutation, random initialization and deferred updates.
 Constraints/integrality, tolerance stopping, callbacks, polish, workers, custom
 initialization, mutation dithering, derivative controls and unknown options
 raise NotImplementedError. An x0-only minimize call uses x0 to construct the
-finite domain; it does not seed an exact initial point. See
-`docs/audit_remediation/P8.md` in the main repository for the complete inventory.
+finite domain; it does not seed an exact initial point.
 Curve-fit supports positive scalar/1-D sigma and absolute_sigma covariance;
 2-D sigma and SciPy full_output are explicitly unsupported.

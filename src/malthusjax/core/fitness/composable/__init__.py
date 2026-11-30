@@ -6,7 +6,7 @@ This package implements the three-axis evaluator decomposition:
     Output   = ScalarOutput | QDOutput(DescriptorFn) | MOOutput
     Evaluator = Problem × Output
 
-See ``docs/evaluator_design.md`` for the full design document.
+See ``docs/source/evaluator_design.md`` for the full design document.
 
 Quick start::
 

@@ -5,7 +5,7 @@ Defines the three-axis decomposition:
   Output   = ScalarOutput | QDOutput(DescriptorFn) | MOOutput
   Evaluator = Problem × Output
 
-See docs/evaluator_design.md for the full design document.
+See docs/source/evaluator_design.md for the full design document.
 """
 
 from __future__ import annotations

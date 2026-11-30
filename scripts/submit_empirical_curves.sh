@@ -35,8 +35,8 @@ if [ -z "${PT5_TEST_CAPTURE:-}" ]; then
     if command -v conda &> /dev/null; then
         eval "$(conda shell.bash hook)"
         conda activate post_sub 2>/dev/null || conda activate malthusjax 2>/dev/null || true
-    elif [ -d "/home/20240485/.conda/envs/post_sub" ]; then
-        export PATH="/home/20240485/.conda/envs/post_sub/bin:$PATH"
+    elif [ -d "${CONDA_ENV_DIR:-$HOME/.conda/envs/post_sub}" ]; then
+        export PATH="${CONDA_ENV_DIR:-$HOME/.conda/envs/post_sub}/bin:$PATH"
     fi
 fi
 

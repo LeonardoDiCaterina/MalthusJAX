@@ -22,7 +22,7 @@ echo "Started at:  $(date)"
 echo "=========================================================="
 
 # Activate Conda environment safely for non-interactive Slurm
-export PATH="/home/20240485/.conda/envs/post_sub/bin:$PATH"
+export PATH="${CONDA_ENV_DIR:-$HOME/.conda/envs/post_sub}/bin:$PATH"
 source ~/.bashrc 2>/dev/null || true
 conda activate post_sub 2>/dev/null || true
 

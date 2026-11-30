@@ -180,7 +180,7 @@ def main():
     subprocess.run(
         [
             sys.executable,
-            str(ROOT / "docs/handoff/capture_cluster_environment.py"),
+            str(ROOT / "scripts/capture_cluster_environment.py"),
             "--probe-jax",
             "--output",
             str(output / "environment.json"),

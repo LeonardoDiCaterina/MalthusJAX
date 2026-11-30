@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Tuple
+from typing import Any, Tuple, cast
 
 import chex
 import jax
@@ -78,4 +78,4 @@ class OrderCrossover(BaseCrossover[CategoricalGenome, CategoricalGenomeConfig]):
         # Rotate back to original coordinate frame
         child = jnp.roll(child_rot, cut2 + 1)
         new_values = jax.lax.select(jnp.broadcast_to(should_cross, child.shape), child, p1.values)
-        return p1.replace(values=new_values)
+        return cast(CategoricalGenome, cast(Any, p1).replace(values=new_values))

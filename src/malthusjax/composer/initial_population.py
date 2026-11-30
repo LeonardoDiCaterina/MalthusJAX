@@ -41,7 +41,7 @@ def prepare_initial_population(value: Any, config: Any, size: int) -> BasePopula
 
 def _validate_genes(genes: jax.Array, config: Any, size: int) -> None:
     if isinstance(config, BinaryGenomeConfig):
-        shape = config.resolved_shape()
+        shape = config.resolved_shape
     elif isinstance(config, (RealGenomeConfig, CategoricalGenomeConfig)):
         shape = config.shape
     else:
