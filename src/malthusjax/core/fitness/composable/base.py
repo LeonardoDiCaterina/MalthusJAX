@@ -185,11 +185,13 @@ class BaseRLEnvironment(BaseEnvironment):
     - ``postprocess_action(logits)`` → env-compatible action
     """
 
-    def reset(self, key: chex.PRNGKey):
+    def reset(self, key: chex.PRNGKey) -> tuple[Any, Any]:
         """Reset the environment and return initial (obs, state)."""
         raise NotImplementedError
 
-    def step(self, state: Any, action: chex.Array, key: chex.PRNGKey):
+    def step(
+        self, state: Any, action: chex.Array, key: chex.PRNGKey
+    ) -> tuple[Any, Any, chex.Numeric, chex.Array, Any]:
         """Take one step: (obs, state, reward, done, info)."""
         raise NotImplementedError
 
@@ -474,9 +476,7 @@ class QDOutput(BaseOutputMode):
         if scalar_output is None:
             scalar_output = ScalarOutput(maximize=maximize, **kwargs)
         if descriptor_fn is None:
-            descriptor_fn = GenotypeBoxDescriptorFn(
-                num_descriptors=num_descriptors, bounds=bounds
-            )
+            descriptor_fn = GenotypeBoxDescriptorFn(num_descriptors=num_descriptors, bounds=bounds)
         return cls(scalar_output=scalar_output, descriptor_fn=descriptor_fn)
 
     def process_sl(

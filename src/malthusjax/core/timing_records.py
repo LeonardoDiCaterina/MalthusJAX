@@ -29,7 +29,7 @@ ALIASES = {
 }
 
 
-def json_safe(value):
+def json_safe(value: Any) -> Any:
     """Keep invalid raw values visible without emitting nonstandard JSON numbers."""
     if isinstance(value, float) and not math.isfinite(value):
         return {"raw_nonfinite": repr(value)}
@@ -43,7 +43,7 @@ def json_safe(value):
 def environment_identity() -> dict[str, Any]:
     """Capture lightweight provenance once, outside any measured adapter call."""
 
-    def git(*args):
+    def git(*args: str) -> str:
         try:
             return subprocess.check_output(
                 ["git", *args], text=True, stderr=subprocess.DEVNULL
@@ -57,7 +57,19 @@ def environment_identity() -> dict[str, Any]:
         source_digest.update(str(path.relative_to(package_root)).encode())
         source_digest.update(path.read_bytes())
     packages = {}
-    for name in ("jax","jaxlib","numpy","flax","chex","scipy","pandas","statsmodels","evosax","qdax","tensorneat"):
+    for name in (
+        "jax",
+        "jaxlib",
+        "numpy",
+        "flax",
+        "chex",
+        "scipy",
+        "pandas",
+        "statsmodels",
+        "evosax",
+        "qdax",
+        "tensorneat",
+    ):
         try:
             packages[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -69,7 +81,7 @@ def environment_identity() -> dict[str, Any]:
         "xla_flags": __import__("os").environ.get("XLA_FLAGS"),
         "python": platform.python_version(),
         "jax": jax.__version__,
-        "jaxlib": jaxlib.__version__,
+        "jaxlib": getattr(jaxlib, "__version__", packages.get("jaxlib", "unknown")),
         "numpy": np.__version__,
         "platform": platform.platform(),
         "source_path": str(Path(__file__).resolve()),
@@ -100,7 +112,7 @@ class TimingPolicy:
     preconditioning: int = 0
     repetitions: int = 0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.target_phase not in (FIRST, "prepared_execution_repeat"):
             raise ValueError("Unknown target timing phase")
         if any(type(n) is not int or n < 0 for n in (self.preconditioning, self.repetitions)):
@@ -110,7 +122,7 @@ class TimingPolicy:
         if self.target_phase == FIRST and (self.preconditioning or self.repetitions):
             raise ValueError("Extra trials require an explicit repeated-execution target")
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return {
             **asdict(self),
             "reset": "fresh_initial_state_same_seed_each_trial",
@@ -130,7 +142,7 @@ class TimingTrial:
     reason: str | None = None
     raw_value: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if (
             not isinstance(self.seconds, Real)
             or isinstance(self.seconds, bool)
@@ -168,11 +180,20 @@ class TimingRecord:
     phases: dict[str, Any] = field(default_factory=dict)
     legacy_aliases: dict[str, str] = field(default_factory=lambda: dict(ALIASES))
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_producer(cls, timings, metadata, *, seed, order, environment, duration):
+    def from_producer(
+        cls,
+        timings: dict[str, Any] | None,
+        metadata: dict[str, Any],
+        *,
+        seed: int | None,
+        order: int | None,
+        environment: dict[str, Any],
+        duration: float | None,
+    ) -> TimingRecord:
         record = cls(seed=seed, run_order=order, environment=environment)
         record.phases = {
             "initialization": None,
@@ -216,7 +237,7 @@ def raw_record(run: Any) -> dict[str, Any]:
     ) or {}
 
 
-def select_timing(run: Any, phase: str = FIRST) -> tuple[float, tuple]:
+def select_timing(run: Any, phase: str = FIRST) -> tuple[float, tuple[Any, ...]]:
     """Never substitute another phase, omit an invalid trial, or infer legacy validity."""
     record = raw_record(run)
     if not isinstance(record, dict):
@@ -292,7 +313,7 @@ def select_timing(run: Any, phase: str = FIRST) -> tuple[float, tuple]:
     return float(value), compatibility
 
 
-def timing_values(runs, phase=FIRST):
+def timing_values(runs: list[Any], phase: str = FIRST) -> tuple[list[float], tuple[Any, ...]]:
     values, contract, seeds = [], None, set()
     for run in runs:
         seed = run.get("seed") if isinstance(run, dict) else run.seed
@@ -304,12 +325,12 @@ def timing_values(runs, phase=FIRST):
             raise ValueError("Incompatible timing phases, policies, scopes, or environments")
         contract = current
         values.append(value)
-    if not values:
+    if not values or contract is None:
         raise ValueError("No timing observations")
     return values, contract
 
 
-def paired_timing_summary(left, right, phase=FIRST):
+def paired_timing_summary(left: list[Any], right: list[Any], phase: str = FIRST) -> dict[str, Any]:
     """Descriptive per-seed measurements only; inference belongs to P4."""
     try:
         lv, lc = timing_values(left, phase)

@@ -562,5 +562,6 @@ def _build_evolution_kernel(
 
 
 # Preserve the existing cache inspection/reset interface for diagnostics.
-_get_evolution_kernel.cache_clear = _build_evolution_kernel.cache_clear
-_get_evolution_kernel.cache_info = _build_evolution_kernel.cache_info
+_get_evolution_kernel_any: Any = _get_evolution_kernel
+_get_evolution_kernel_any.cache_clear = _build_evolution_kernel.cache_clear
+_get_evolution_kernel_any.cache_info = _build_evolution_kernel.cache_info

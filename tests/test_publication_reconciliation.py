@@ -1,4 +1,5 @@
 """Independent routing-budget and rollout termination/anomaly contracts."""
+
 import json
 import subprocess
 import sys
@@ -18,9 +19,20 @@ def test_cluster_dry_run_never_uses_cpu_smoke_or_launches_workers(tmp_path):
     root = Path(__file__).resolve().parents[1]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     output = tmp_path / "plan"
-    subprocess.run([sys.executable, str(root / "scripts/run_publication_validation.py"),
-                    "--dry-run", "--expect-revision", revision, "--output", str(output)],
-                   cwd=root, check=True, capture_output=True)
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/run_publication_validation.py"),
+            "--dry-run",
+            "--expect-revision",
+            revision,
+            "--output",
+            str(output),
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["stage"] == "cluster_validation_only"
     assert not manifest["publication_ready"]
@@ -28,9 +40,19 @@ def test_cluster_dry_run_never_uses_cpu_smoke_or_launches_workers(tmp_path):
     assert all("--smoke" not in command for command in manifest["commands"])
     assert manifest["completed"] == []
     assert not list(output.glob("phase*"))
-    bad = subprocess.run([sys.executable, str(root / "scripts/run_publication_validation.py"),
-                          "--dry-run", "--expect-revision", "wrong", "--output", str(tmp_path / "bad")],
-                         cwd=root, capture_output=True)
+    bad = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/run_publication_validation.py"),
+            "--dry-run",
+            "--expect-revision",
+            "wrong",
+            "--output",
+            str(tmp_path / "bad"),
+        ],
+        cwd=root,
+        capture_output=True,
+    )
     assert bad.returncode != 0
     assert not (tmp_path / "bad").exists()
 
@@ -95,14 +117,16 @@ def test_terminal_padding_does_not_enter_descriptor():
     evaluator = InstrumentedRLEvaluator(env=Env(), interpreter=Interpreter(), output=Output())
     fitness, info = evaluator.evaluate(None, None, jax.random.PRNGKey(1))
     np.testing.assert_allclose(fitness, -2)
-    np.testing.assert_allclose(info["descriptor"], .5)
+    np.testing.assert_allclose(info["descriptor"], 0.5)
     assert int(info["rollout_valid_steps"]) == 2
     assert int(info["rollout_terminations"]) == 1
     assert int(info["rollout_invalid_live_steps"]) == 0
 
 
 def test_invalid_reward_is_reported_even_with_finite_fitness():
-    evaluator = InstrumentedRLEvaluator(env=Env(invalid=True), interpreter=Interpreter(), output=Output())
+    evaluator = InstrumentedRLEvaluator(
+        env=Env(invalid=True), interpreter=Interpreter(), output=Output()
+    )
     fitness, info = evaluator.evaluate(None, None, jax.random.PRNGKey(1))
     np.testing.assert_allclose(fitness, -1)
     assert int(info["rollout_live_steps"]) == 2
@@ -114,9 +138,21 @@ def test_exploratory_schedule_is_separate_from_confirmation(tmp_path):
     root = Path(__file__).resolve().parents[1]
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     output = tmp_path / "explore"
-    subprocess.run([sys.executable, str(root / "scripts/run_publication_validation.py"),
-                    "--dry-run", "--stage", "exploratory", "--expect-revision", revision,
-                    "--output", str(output)], check=True, capture_output=True)
+    subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts/run_publication_validation.py"),
+            "--dry-run",
+            "--stage",
+            "exploratory",
+            "--expect-revision",
+            revision,
+            "--output",
+            str(output),
+        ],
+        check=True,
+        capture_output=True,
+    )
     manifest = json.loads((output / "manifest.json").read_text())
     assert manifest["stage"] == "exploratory"
     assert manifest["confirmation_eligible"] is False

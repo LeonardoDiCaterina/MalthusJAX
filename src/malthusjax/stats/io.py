@@ -21,7 +21,9 @@ def suite_to_dict(suite: StatisticalSuiteResult) -> dict[str, Any]:
             "reason": test.reason,
         }
 
-    def _tost_to_dict(tost: TOSTResult | None, selected_decision=None) -> dict[str, Any] | None:
+    def _tost_to_dict(
+        tost: TOSTResult | None, selected_decision: bool | None = None
+    ) -> dict[str, Any] | None:
         if tost is None:
             return None
         return {

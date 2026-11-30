@@ -114,3 +114,8 @@ docs/phase2_performance_roadmap.md
 .gemini/
 lsp_project/
 audit/
+
+# Local scratch & logs
+*.log
+tmp/
+master_critiques_*.md

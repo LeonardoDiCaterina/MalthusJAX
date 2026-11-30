@@ -39,6 +39,7 @@ class EvaluatorComplianceSuite:
     def test_jit_compilation(self, component, mock_population) -> None:
         """Verify the evaluator executes purely inside jax.jit."""
         from malthusjax.core.random import create_key
+
         rng = create_key(0)
 
         if isinstance(component, StochasticEvaluator):
@@ -59,6 +60,7 @@ class EvaluatorComplianceSuite:
     def test_fitness_mutation(self, component, mock_population) -> None:
         """Verify that evaluate_population correctly updates the fitness field."""
         from malthusjax.core.random import create_key
+
         rng = create_key(0)
 
         if isinstance(component, StochasticEvaluator):

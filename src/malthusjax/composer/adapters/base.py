@@ -90,7 +90,7 @@ class UniversalAdapterEngine:
         self.default_output_options = EngineOutputOptions()
 
         self._jit_run_loops: dict[bool, Any] = {}
-        self._jit_run_spec = None
+        self._jit_run_spec: Any = None
 
     def _build_jit_loop(self, collect_history: bool = True) -> Any:
         """Build and cache the JIT-compiled evolution loop."""

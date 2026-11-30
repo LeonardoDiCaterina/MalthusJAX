@@ -152,7 +152,7 @@ engine = EngineFactory.build_with_evaluator(config, evaluator=custom_eval_fn)
 `EngineFactory.build()`:
 1. Calls `config.validate()`.
 2. Queries `BackendRegistry.get_backend(config.backend.backend_name)`.
-3. Instantiates the registered [BackendProvider](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/backend_provider.py).
+3. Instantiates the registered [BackendProvider](backend_provider.py).
 4. Invokes `provider.resolve_evaluator(...)` with population config dimensions.
 5. Invokes `provider.default_strategy(...)`.
 6. Invokes `provider.build_engine(strategy, evaluator, **kwargs) -> Engine`.
@@ -315,7 +315,7 @@ strategy_name = "CMA_ES"
 
 ## 9. Showcase Demonstrations & Cross-Backend Benchmarks
 
-The suite in [`examples/showcase/showcase_cross_backend_compare.py`](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/showcase/showcase_cross_backend_compare.py) demonstrates cross-framework benchmarking and parity validation:
+The suite in [`examples/showcase/showcase_cross_backend_compare.py`](../../../examples/showcase/showcase_cross_backend_compare.py) demonstrates cross-framework benchmarking and parity validation:
 
 ```bash
 # Run any individual demo or all of them:

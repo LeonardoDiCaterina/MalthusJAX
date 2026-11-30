@@ -1,5 +1,7 @@
 """Predeclared per-seed paper inference; absent policy means descriptive only."""
 
+from typing import Any
+
 import numpy as np
 
 from .comparator import StatisticalComparator, compare_paired_arrays
@@ -14,7 +16,7 @@ from .core import (
 )
 
 
-def validate_policy(policy):
+def validate_policy(policy: dict[str, Any]) -> list[StatisticalComparisonSpec]:
     for key in ("family", "sample_size_rationale", "hypotheses"):
         if not policy.get(key):
             raise ValueError(f"Statistical policy requires {key}")
@@ -63,7 +65,13 @@ def validate_policy(policy):
     return specs
 
 
-def analyze_archive_records(left, right, policy=None, *, comparable_qd=False):
+def analyze_archive_records(
+    left: list[dict[str, Any]],
+    right: list[dict[str, Any]],
+    policy: dict[str, Any] | None = None,
+    *,
+    comparable_qd: bool = False,
+) -> dict[str, Any]:
     if policy is None:
         return {
             "status": "descriptive_only",
@@ -72,7 +80,7 @@ def analyze_archive_records(left, right, policy=None, *, comparable_qd=False):
         }
     specs = validate_policy(policy)
 
-    def keyed(records):
+    def keyed(records: list[dict[str, Any]]) -> dict[Any, dict[str, Any]]:
         if len({r["seed"] for r in records}) != len(records):
             raise ValueError("Duplicate inferential seed IDs")
         return {r["seed"]: r for r in records}
@@ -93,7 +101,7 @@ def analyze_archive_records(left, right, policy=None, *, comparable_qd=False):
                 raise ValueError("Statistical metric orientation conflicts with producer contract")
         expected_estimand = hypothesis["estimand"]
 
-        def values(rows):
+        def values(rows: dict[Any, dict[str, Any]]) -> np.ndarray:
             return np.asarray([rows[s][metric][-1] for s in seeds], dtype=float)
 
         results.append(
@@ -125,7 +133,7 @@ def analyze_archive_records(left, right, policy=None, *, comparable_qd=False):
     return payload
 
 
-def inference_text(analysis, metric):
+def inference_text(analysis: dict[str, Any], metric: str) -> str:
     matches = [
         r for r in analysis.get("results", []) if r.get("metadata", {}).get("metric_name") == metric
     ]

@@ -40,5 +40,8 @@ class QDAdapterTestSuiteMixin:
         assert max_qd != 0.0
 
         assert min_qd == max_qd
-        assert min_result["metric_metadata"]["metrics"]["qd_score"]["orientation"] == "higher_is_better"
+        assert (
+            min_result["metric_metadata"]["metrics"]["qd_score"]["orientation"]
+            == "higher_is_better"
+        )
         assert max_result["metric_metadata"]["quality_offset"] == 0.0

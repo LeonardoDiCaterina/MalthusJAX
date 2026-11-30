@@ -4,11 +4,13 @@ from scipy import stats
 from malthusjax.stats.core import PairedSample, TestResult, TOSTResult
 
 
-def _unavailable(name, alternative, reason, status="unavailable"):
+def _unavailable(
+    name: str, alternative: str, reason: str, status: str = "unavailable"
+) -> TestResult:
     return TestResult(name, None, None, alternative, status, reason)
 
 
-def _validate(sample, alternative):
+def _validate(sample: PairedSample, alternative: str) -> None:
     if (
         sample.left.values.ndim != 1
         or sample.right.values.ndim != 1
@@ -23,7 +25,7 @@ def _validate(sample, alternative):
         raise ValueError("Cannot test an empty sample")
 
 
-def wilcoxon(sample: PairedSample, alternative="two-sided") -> TestResult:
+def wilcoxon(sample: PairedSample, alternative: str = "two-sided") -> TestResult:
     _validate(sample, alternative)
     if sample.n < 2:
         return _unavailable("wilcoxon", alternative, "At least two pairs required", "insufficient")
@@ -36,7 +38,7 @@ def wilcoxon(sample: PairedSample, alternative="two-sided") -> TestResult:
         return _unavailable("wilcoxon", alternative, str(exc))
 
 
-def paired_t(sample: PairedSample, alternative="two-sided") -> TestResult:
+def paired_t(sample: PairedSample, alternative: str = "two-sided") -> TestResult:
     _validate(sample, alternative)
     if sample.n < 2:
         return _unavailable("paired_t", alternative, "At least two pairs required", "insufficient")
@@ -46,7 +48,7 @@ def paired_t(sample: PairedSample, alternative="two-sided") -> TestResult:
     return TestResult("paired_t", float(result.statistic), float(result.pvalue), alternative)
 
 
-def sign_test(sample: PairedSample, alternative="two-sided") -> TestResult:
+def sign_test(sample: PairedSample, alternative: str = "two-sided") -> TestResult:
     _validate(sample, alternative)
     if sample.n < 2:
         return _unavailable("sign", alternative, "At least two pairs required", "insufficient")
@@ -59,7 +61,7 @@ def sign_test(sample: PairedSample, alternative="two-sided") -> TestResult:
     return TestResult("sign", float(positive), float(result.pvalue), alternative)
 
 
-def tost(sample: PairedSample, margin: float, alpha=0.05) -> TOSTResult:
+def tost(sample: PairedSample, margin: float, alpha: float = 0.05) -> TOSTResult:
     if not np.isfinite(margin) or margin <= 0 or not 0 < alpha < 1:
         raise ValueError("margin must be > 0 and finite; alpha must be in (0,1)")
     _validate(sample, "two-sided")

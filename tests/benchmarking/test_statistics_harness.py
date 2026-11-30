@@ -374,6 +374,7 @@ def test_paired_dataset_from_artifacts(tmp_path):
         ]
     }
     from tests.timing_records_helpers import record
+
     for summary in (left_summary, right_summary):
         for row in summary["runs"]:
             row["timing_record"] = record(row["timings"]["execution"], seed=row["seed"])
@@ -444,8 +445,11 @@ def test_paired_dataset_from_experiments_keeps_seed_0_for_timing():
     assert ds.seeds == [0, 1]
 
     timing_summary = ds.metadata["timing_summary"]
-    assert timing_summary["status"] == "unavailable"  # legacy records cannot become corrected samples
+    assert (
+        timing_summary["status"] == "unavailable"
+    )  # legacy records cannot become corrected samples
     from tests.timing_records_helpers import record
+
     for exp in (left, right):
         for run in exp.runs:
             run.timing_record = record(run.timings["execution"], seed=run.seed)

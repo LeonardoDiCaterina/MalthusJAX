@@ -296,7 +296,9 @@ def build_evosax_engine(
                         f"Evaluator {evaluator} does not provide a valid genome_config shape."
                     )
             else:
-                raise ValueError(f"Evaluator {evaluator} does not provide a valid genome_config shape.")
+                raise ValueError(
+                    f"Evaluator {evaluator} does not provide a valid genome_config shape."
+                )
         eval_mode = EvalMode.MALTHUSJAX
 
     if fitness_spec is not None:

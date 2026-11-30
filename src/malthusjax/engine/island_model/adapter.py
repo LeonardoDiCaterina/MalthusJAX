@@ -55,8 +55,8 @@ class IslandEngineAdapter:
         self.maximize = maximize
         self.history_metrics = history_metrics
         self.step_logging = step_logging
-        self._compiled_run = None
-        self._compiled_spec = None
+        self._compiled_run: Any = None
+        self._compiled_spec: Any = None
 
     @property
     def engine(self) -> Any:

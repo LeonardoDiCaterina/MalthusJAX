@@ -20,19 +20,32 @@ def synthesize_regression_dataset(
         common_keys.append("replicate_id")
     for frame in (df_target, df_ref):
         if frame[common_keys].isna().any().any() or frame.duplicated(common_keys).any():
-            raise ValueError("Ambiguous or missing observation identity; use unique replicate_id values")
-    matched = df_target[common_keys].merge(df_ref[common_keys], on=common_keys, validate="one_to_one")
-    target = df_target.merge(matched,on=common_keys,validate="one_to_one")
-    ref = df_ref.merge(matched,on=common_keys,validate="one_to_one")
-    result = pd.concat([ref,target], ignore_index=True)
-    result.attrs["pairing"] = {"keys":common_keys,"matched_pairs":len(matched),
-        "target_excluded":len(df_target)-len(target),"reference_excluded":len(df_ref)-len(ref)}
+            raise ValueError(
+                "Ambiguous or missing observation identity; use unique replicate_id values"
+            )
+    matched = df_target[common_keys].merge(
+        df_ref[common_keys], on=common_keys, validate="one_to_one"
+    )
+    target = df_target.merge(matched, on=common_keys, validate="one_to_one")
+    ref = df_ref.merge(matched, on=common_keys, validate="one_to_one")
+    result = pd.concat([ref, target], ignore_index=True)
+    result.attrs["pairing"] = {
+        "keys": common_keys,
+        "matched_pairs": len(matched),
+        "target_excluded": len(df_target) - len(target),
+        "reference_excluded": len(df_ref) - len(ref),
+    }
     return result
 
 
 def build_design_matrix(
-    df: pd.DataFrame, dependent_var: str, *, transform: str | None = None,
-    optimum: float | None = None, epsilon: float | None = None, maximize: bool = False
+    df: pd.DataFrame,
+    dependent_var: str,
+    *,
+    transform: str | None = None,
+    optimum: float | None = None,
+    epsilon: float | None = None,
+    maximize: bool = False,
 ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """Apply log-transforms, shifts, and mean-centering to build an OLS design matrix.
 
@@ -47,7 +60,13 @@ def build_design_matrix(
         raise ValueError("Dependent values must be finite")
     transform = transform or ("log" if dependent_var == "execution_time" else "raw")
     if transform == "log_gap":
-        if optimum is None or not np.isfinite(optimum) or epsilon is None or not np.isfinite(epsilon) or epsilon <= 0:
+        if (
+            optimum is None
+            or not np.isfinite(optimum)
+            or epsilon is None
+            or not np.isfinite(epsilon)
+            or epsilon <= 0
+        ):
             raise ValueError("log_gap requires a finite optimum and positive declared epsilon")
         gap = optimum - values if maximize else values - optimum
         if np.any(gap < 0):
@@ -61,10 +80,19 @@ def build_design_matrix(
         y = values
     else:
         raise ValueError("Unknown dependent-variable transform")
-    if not np.isfinite(df_clean[["D","P","G","is_treatment"]].to_numpy(dtype=float)).all() or (df_clean[["D","P","G"]] <= 0).any().any():
+    if (
+        not np.isfinite(df_clean[["D", "P", "G", "is_treatment"]].to_numpy(dtype=float)).all()
+        or (df_clean[["D", "P", "G"]] <= 0).any().any()
+    ):
         raise ValueError("Predictors require finite positive dimensions, populations and horizons")
-    df.attrs["regression_transform"] = {"dependent_var":dependent_var,"transform":transform,
-        "optimum":optimum,"epsilon":epsilon,"maximize":maximize,"units":"seconds" if dependent_var == "execution_time" else "reported_objective"}
+    df.attrs["regression_transform"] = {
+        "dependent_var": dependent_var,
+        "transform": transform,
+        "optimum": optimum,
+        "epsilon": epsilon,
+        "maximize": maximize,
+        "units": "seconds" if dependent_var == "execution_time" else "reported_objective",
+    }
 
     # Feature transformation
     log_D = np.log(df_clean["D"])

@@ -133,7 +133,7 @@ class StochasticEvaluator(BaseEvaluator[G, C, D]):
         raise NotImplementedError
 
     def evaluate_population(
-        self, population: BasePopulation[G], rng: chex.PRNGKey | None = None
+        self, population: BasePopulation[G], rng: chex.PRNGKey | None = None, **kwargs: Any
     ) -> BasePopulation[G]:
         """Vectorized stochastic population evaluation."""
         if rng is None:

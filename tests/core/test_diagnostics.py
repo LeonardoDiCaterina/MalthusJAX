@@ -61,7 +61,7 @@ def test_format_crash_banner():
     assert "OMP_NUM_THREADS:" in banner
     assert "XLA Preallocation:" in banner
     assert "Most Common Causes & Resolutions:" in banner
-    assert "https://github.com/LeonardoDiCaterina/MalthusJAX/issues" in banner
+    assert "the MalthusJAX issue tracker." in banner
 
 
 def test_install_and_uninstall_crash_handler():

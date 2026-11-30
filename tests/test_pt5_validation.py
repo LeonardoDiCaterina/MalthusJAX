@@ -4,11 +4,11 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import jax
 import pytest
-import tomllib
 
 from malthusjax.core.timing import TimingCapture
 from scripts import validate_timing as validation

@@ -101,9 +101,7 @@ def test_nondestructive_qd_output_preservation():
     """Verify true behavioral descriptors from QDOutput are never overwritten by genotypes."""
     env = SphereEnv()
     custom_desc = CustomConstantDescriptorFn(constant_val=0.77)
-    qd_output = QDOutput.create(
-        maximize=True, num_descriptors=2, descriptor_fn=custom_desc
-    )
+    qd_output = QDOutput.create(maximize=True, num_descriptors=2, descriptor_fn=custom_desc)
     evaluator = OptimizationEvaluator(
         env=env,
         transform=IdentityTransform(),

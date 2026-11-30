@@ -94,7 +94,10 @@ class BBOBAXEvaluator(BaseEvaluator[RealGenome, BBOBAXConfig, Any]):
         return -eval_result.fitness if self.config.maximize else eval_result.fitness
 
     def evaluate_population(
-        self, population: BasePopulation[RealGenome]
+        self,
+        population: BasePopulation[RealGenome],
+        rng: chex.PRNGKey | None = None,
+        **kwargs: Any,
     ) -> BasePopulation[RealGenome]:
         """Vectorized evaluation of a whole population.
         Uses jax.vmap to lift the single evaluate call.

@@ -49,7 +49,7 @@ class MetricVector:
     values: np.ndarray
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         values = np.asarray(self.values, dtype=float)
         if values.ndim != 1 or not np.isfinite(values).all():
             raise ValueError("Metric samples must be finite one-dimensional arrays")
@@ -145,7 +145,7 @@ class TestResult:
     status: str = "valid"
     reason: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if (
             self.p_value is None
             or not np.isfinite(self.p_value)

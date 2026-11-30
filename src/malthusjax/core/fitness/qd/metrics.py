@@ -1,9 +1,12 @@
 """Archive reductions in higher-is-better repertoire space, without an offset."""
 
+from typing import Any
+
+import jax
 import jax.numpy as jnp
 
 
-def archive_metrics(fitnesses):
+def archive_metrics(fitnesses: jax.Array) -> dict[str, jax.Array]:
     """Empty cells are -inf. Empty objective statistics are NaN, coverage is zero.
 
     NaN/+inf are invalid archive data, not additional empty cells. Their presence
@@ -16,8 +19,10 @@ def archive_metrics(fitnesses):
     mean = total / jnp.maximum(count, 1)
     variance = jnp.sum(jnp.where(occupied, (fitnesses - mean) ** 2, 0.0)) / jnp.maximum(count, 1)
     available = (count > 0) & ~invalid
-    def value(x):
+
+    def value(x: Any) -> jax.Array:
         return jnp.where(available, x, jnp.nan)
+
     return {
         "max_fitness": value(jnp.max(fitnesses)),
         "mean_fitness": value(mean),

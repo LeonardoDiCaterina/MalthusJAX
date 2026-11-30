@@ -157,9 +157,19 @@ def prepare_output_paths(output: Path) -> tuple[Path, Path]:
 def qd_comparison_status(left, right):
     records = list(left) + list(right)
     contracts = [r.get("metric_metadata", {}) for r in records]
-    if (not contracts or any(c.get("schema_version") != 1 for c in contracts)
-            or any(c != contracts[0] for c in contracts)):
-        return {"status": "unavailable", "reason": "Missing or incompatible archive metric contracts"}
-    return {"status": "comparable", "definition": contracts[0]["metrics"]["qd_score"]["definition"],
-            "orientation": "higher_is_better", "offset": 0.0,
-            "inference": "not implied by metric comparability"}
+    if (
+        not contracts
+        or any(c.get("schema_version") != 1 for c in contracts)
+        or any(c != contracts[0] for c in contracts)
+    ):
+        return {
+            "status": "unavailable",
+            "reason": "Missing or incompatible archive metric contracts",
+        }
+    return {
+        "status": "comparable",
+        "definition": contracts[0]["metrics"]["qd_score"]["definition"],
+        "orientation": "higher_is_better",
+        "offset": 0.0,
+        "inference": "not implied by metric comparability",
+    }

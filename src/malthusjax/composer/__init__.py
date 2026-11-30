@@ -4,6 +4,7 @@ The Composer provides a product-first API for quickly running experiments
 with sensible defaults and declarative configuration.
 """
 
+from .adapters.decorators import adapter
 from .composer import Composer
 from .decorators import (
     register_backend,
@@ -42,6 +43,7 @@ from .experiment_config import (
 from .mo_factory import MOEngineAdapter, build_mo_engine
 
 __all__ = [
+    "adapter",
     "Composer",
     "Engine",
     "EngineOutputOptions",

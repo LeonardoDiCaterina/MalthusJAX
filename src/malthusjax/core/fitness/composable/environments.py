@@ -33,7 +33,7 @@ except ImportError:
 # =============================================================================
 
 
-def _load_sklearn_data(dataset_name: str, **kwargs) -> tuple[chex.Array, chex.Array]:
+def _load_sklearn_data(dataset_name: str, **kwargs: Any) -> tuple[chex.Array, chex.Array]:
     """Load and JAX-ify a scikit-learn dataset.
 
     Args:
@@ -99,7 +99,7 @@ class SklearnEnv(BaseSupervisedEnvironment):
     """
 
     @classmethod
-    def create(cls, dataset: str, **kwargs) -> "SklearnEnv":
+    def create(cls, dataset: str, **kwargs: Any) -> "SklearnEnv":
         """Factory: load the dataset and return a ready-to-use ``SklearnEnv``.
 
         Args:
@@ -353,7 +353,7 @@ class GymnaxEnv(BaseRLEnvironment):
     env_params: Any = struct.field(pytree_node=False)  # gymnax EnvParams is mostly static/dataclass
 
     @classmethod
-    def create(cls, env_name: str, **kwargs) -> GymnaxEnv:
+    def create(cls, env_name: str, **kwargs: Any) -> GymnaxEnv:
         """Create a Gymnax environment instance."""
         import gymnax
 
@@ -424,6 +424,7 @@ class GymnaxEnv(BaseRLEnvironment):
 
         space_fn = getattr(self.env, "observation_space", None)
         obs_space = space_fn(self.env_params) if callable(space_fn) else space_fn
+        assert obs_space is not None
         shape = obs_space.shape
         return int(np.prod(shape))
 
@@ -432,8 +433,9 @@ class GymnaxEnv(BaseRLEnvironment):
         """Action dimensionality (num logits required)."""
         space_fn = getattr(self.env, "action_space", None)
         space = space_fn(self.env_params) if callable(space_fn) else space_fn
+        assert space is not None
         if hasattr(space, "n"):
-            return space.n
+            return int(space.n)
         else:
             import numpy as np
 
@@ -448,10 +450,11 @@ class JumanjiEnv(BaseRLEnvironment):
     env: Any = struct.field(pytree_node=False)
 
     @classmethod
-    def create(cls, env_name: str, **kwargs) -> JumanjiEnv:
+    def create(cls, env_name: str, **kwargs: Any) -> JumanjiEnv:
         import jumanji
 
-        env = jumanji.make(env_name, **kwargs)
+        jumanji_mod: Any = jumanji
+        env = jumanji_mod.make(env_name, **kwargs)
         return cls(env_name=env_name, env=env)
 
     @property
@@ -543,7 +546,7 @@ class BraxEnv(BaseRLEnvironment):
     env: Any = struct.field(pytree_node=False)
 
     @classmethod
-    def create(cls, env_name: str, **kwargs) -> BraxEnv:
+    def create(cls, env_name: str, **kwargs: Any) -> BraxEnv:
         from brax import envs
 
         env = envs.create(env_name=env_name, **kwargs)

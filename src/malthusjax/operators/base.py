@@ -173,9 +173,7 @@ class BaseMutation(Generic[G, C]):
         if self.num_offspring != 1:
             raise NotImplementedError("apply_fastpath only supports num_offspring=1.")
 
-        is_legacy = (
-            all_keys.dtype == jnp.uint32 and all_keys.ndim >= 1 and all_keys.shape[-1] == 2
-        )
+        is_legacy = all_keys.dtype == jnp.uint32 and all_keys.ndim >= 1 and all_keys.shape[-1] == 2
         typed = (not is_legacy) and (self.typed_keys or is_new_style_key(all_keys))
         in_len = self.input_length if self.input_length > 0 else flat_values.shape[0]
         if typed:
@@ -236,9 +234,7 @@ class BaseMutation(Generic[G, C]):
         typed_keys=True (new-style): keys are 1D array of typed scalars → 3D reshape.
         typed_keys=False (legacy): keys are (N,2) uint32 arrays → 4D reshape.
         """
-        is_legacy = (
-            all_keys.dtype == jnp.uint32 and all_keys.ndim >= 1 and all_keys.shape[-1] == 2
-        )
+        is_legacy = all_keys.dtype == jnp.uint32 and all_keys.ndim >= 1 and all_keys.shape[-1] == 2
         typed = (not is_legacy) and (self.typed_keys or is_new_style_key(all_keys))
         in_len = (
             self.input_length
@@ -411,7 +407,7 @@ class BaseCrossover(Generic[G, C]):
         """Validate static parent shapes before vmap or key reshaping."""
         left, left_tree = jax.tree_util.tree_flatten(first)
         right, right_tree = jax.tree_util.tree_flatten(second)
-        if left_tree != right_tree or not left:
+        if (left_tree != right_tree) or not left:  # type: ignore[operator]
             raise ValueError("Parents must have the same nonempty gene PyTree structure")
         if any(not hasattr(x, "shape") or len(x.shape) < 1 for x in left + right):
             raise ValueError("Every parent gene leaf must have a batch axis")
@@ -432,6 +428,7 @@ class BaseCrossover(Generic[G, C]):
         """Consume exactly the supplied key budget; never silently split/reuse."""
         n_keys = self.num_keys_per_atomic_operation
         expected = count * self.num_offspring * n_keys
+        suffix: tuple[int, ...]
         if jnp.issubdtype(all_keys.dtype, jax.dtypes.prng_key):
             actual = all_keys.size
             suffix = ()
@@ -478,9 +475,7 @@ class BaseCrossover(Generic[G, C]):
         fused crossover logic.
         """
         keys = jax.random.split(key, self.num_offspring * self.num_keys_per_atomic_operation)
-        is_legacy = (
-            keys.dtype == jnp.uint32 and keys.ndim >= 1 and keys.shape[-1] == 2
-        )
+        is_legacy = keys.dtype == jnp.uint32 and keys.ndim >= 1 and keys.shape[-1] == 2
         typed = (not is_legacy) and (self.typed_keys or is_new_style_key(keys))
         if typed:
             keys_reshaped = keys.reshape(self.num_offspring, self.num_keys_per_atomic_operation)
