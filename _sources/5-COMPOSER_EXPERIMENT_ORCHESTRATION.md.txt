@@ -264,8 +264,8 @@ All adapted engines share identical JIT warmup isolation, Wall-Clock timing boun
 
 ## 5.8. Showcase Demonstration Suite
 
-The complete benchmark and parity verification scripts are located in [`examples/showcase/`](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/showcase):
+The complete benchmark and parity verification scripts are located in [`examples/showcase/`](../../examples/showcase):
 
-- [`showcase_cross_backend_compare.py`](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/showcase/showcase_cross_backend_compare.py): Multi-pipeline comparison CLI supporting GA ablation (Demo 1), cross-framework battle (Demo 2), Quality Diversity parity (Demo 3 with `--seeds 30` statistical testing), BBOB hard landscapes (Demo 5), and Level 3 Engine parity (Demo 7).
-- [`showcase_engine_composer_parity.py`](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/showcase_engine_composer_parity.py): Demonstrates 1:1 bit-exact parity between raw Level 3 `GeneticEngine` and Level 4 `Composer.quick_run()`, as well as runtime registration of custom engines (`@register_engine`, `@register_genome`).
+- [`showcase_cross_backend_compare.py`](../../examples/showcase/showcase_cross_backend_compare.py): Multi-pipeline comparison CLI supporting GA ablation (Demo 1), cross-framework battle (Demo 2), Quality Diversity parity (Demo 3 with `--seeds 30` statistical testing), BBOB hard landscapes (Demo 5), and Level 3 Engine parity (Demo 7).
+- [`showcase_engine_composer_parity.py`](../../examples/showcase_engine_composer_parity.py): Demonstrates 1:1 bit-exact parity between raw Level 3 `GeneticEngine` and Level 4 `Composer.quick_run()`, as well as runtime registration of custom engines (`@register_engine`, `@register_genome`).
 

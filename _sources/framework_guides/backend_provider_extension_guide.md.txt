@@ -5,9 +5,9 @@
 In MalthusJAX, the **Composer** layer decouples high-level experiment configuration from backend execution via the **Backend Provider** pattern.
 
 A **Backend Provider** (`src/malthusjax/composer/backend_provider.py`) is a factory bridge that knows how to:
-1. Parse framework-specific options from an [ExperimentConfig](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/experiment_config.py).
+1. Parse framework-specific options from an [ExperimentConfig](../../src/malthusjax/composer/experiment_config.py).
 2. Resolve problem evaluators into the format expected by the target engine.
-3. Instantiate and wire an engine conforming to the runtime-checkable [Engine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/engine_protocol.py) protocol.
+3. Instantiate and wire an engine conforming to the runtime-checkable [Engine](../../src/malthusjax/composer/engine_protocol.py) protocol.
 
 By writing a custom `BackendProvider`, you can integrate any evolutionary or optimization library (such as EvoX, PyTorch-based ES, Brax, Gymnax, or proprietary algorithms) and execute them natively inside `Composer.quick_run()`, `Composer.compare()`, or declarative `.toml` benchmark sweeps.
 
@@ -15,7 +15,7 @@ By writing a custom `BackendProvider`, you can integrate any evolutionary or opt
 
 ## 1️⃣ The `BackendProvider` Contract
 
-Every backend provider must subclass [BackendProvider](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/backend_provider.py) and implement three core methods:
+Every backend provider must subclass [BackendProvider](../../src/malthusjax/composer/backend_provider.py) and implement three core methods:
 
 ```python
 from typing import Protocol, runtime_checkable, Any, Optional, Tuple, Sequence
@@ -79,7 +79,7 @@ class BackendProvider(Protocol):
 
 ## 2️⃣ The `Engine` Protocol Contract
 
-Any engine returned by `build_engine()` must conform to the `@runtime_checkable` [Engine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/engine_protocol.py) protocol:
+Any engine returned by `build_engine()` must conform to the `@runtime_checkable` [Engine](../../src/malthusjax/composer/engine_protocol.py) protocol:
 
 ```python
 import chex
@@ -98,13 +98,13 @@ The returned dictionary must contain three top-level keys:
 - `"timings"`: A dictionary of execution durations in seconds (e.g. `{"total": 0.42, "warmup": 0.05, "execution": 0.37}`).
 
 > [!TIP]
-> If you are adapting an external library that does not natively output this dictionary structure, wrap it using [UniversalAdapterEngine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/adapters/base.py) or write a lightweight 10-line adapter class.
+> If you are adapting an external library that does not natively output this dictionary structure, wrap it using [UniversalAdapterEngine](../../src/malthusjax/composer/adapters/base.py) or write a lightweight 10-line adapter class.
 
 ---
 
 ## 3️⃣ Registering Your Backend
 
-MalthusJAX provides a centralized [BackendRegistry](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/backend_registry.py) that strictly enforces contract compliance at registration time.
+MalthusJAX provides a centralized [BackendRegistry](../../src/malthusjax/composer/backend_registry.py) that strictly enforces contract compliance at registration time.
 
 ```python
 from malthusjax.composer.backend_registry import register_backend

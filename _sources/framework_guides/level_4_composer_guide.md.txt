@@ -200,7 +200,7 @@ Level 4 exposes zero-overhead diagnostic and step telemetry logging across both 
 
 ## 8. Showcase Benchmarks & Validation Suite 🏆
 
-The repository provides an end-to-end multi-algorithm benchmark and parity verification suite in [`examples/showcase/showcase_cross_backend_compare.py`](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/examples/showcase/showcase_cross_backend_compare.py):
+The repository provides an end-to-end multi-algorithm benchmark and parity verification suite in [`examples/showcase/showcase_cross_backend_compare.py`](../../examples/showcase/showcase_cross_backend_compare.py):
 
 ```bash
 # Run any individual demo with plotting:

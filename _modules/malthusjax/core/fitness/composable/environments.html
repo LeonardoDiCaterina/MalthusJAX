@@ -379,7 +379,7 @@
 <span class="c1"># =============================================================================</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_load_sklearn_data</span><span class="p">(</span><span class="n">dataset_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_sklearn_data</span><span class="p">(</span><span class="n">dataset_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Load and JAX-ify a scikit-learn dataset.</span>
 
 <span class="sd">    Args:</span>
@@ -449,7 +449,7 @@
 <div class="viewcode-block" id="SklearnEnv.create">
 <a class="viewcode-back" href="../../../../../api/malthusjax.core.fitness.html#malthusjax.core.fitness.SklearnEnv.create">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SklearnEnv"</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SklearnEnv"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Factory: load the dataset and return a ready-to-use ``SklearnEnv``.</span>
 
 <span class="sd">        Args:</span>
@@ -757,7 +757,7 @@
 <div class="viewcode-block" id="GymnaxEnv.create">
 <a class="viewcode-back" href="../../../../../api/malthusjax.core.fitness.html#malthusjax.core.fitness.GymnaxEnv.create">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GymnaxEnv</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GymnaxEnv</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a Gymnax environment instance."""</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">gymnax</span>
 
@@ -841,6 +841,7 @@
 
         <span class="n">space_fn</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="p">,</span> <span class="s2">"observation_space"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">obs_space</span> <span class="o">=</span> <span class="n">space_fn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">env_params</span><span class="p">)</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">space_fn</span><span class="p">)</span> <span class="k">else</span> <span class="n">space_fn</span>
+        <span class="k">assert</span> <span class="n">obs_space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="n">shape</span> <span class="o">=</span> <span class="n">obs_space</span><span class="o">.</span><span class="n">shape</span>
         <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">shape</span><span class="p">))</span>
 
@@ -849,8 +850,9 @@
 <span class="w">        </span><span class="sd">"""Action dimensionality (num logits required)."""</span>
         <span class="n">space_fn</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="p">,</span> <span class="s2">"action_space"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">space</span> <span class="o">=</span> <span class="n">space_fn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">env_params</span><span class="p">)</span> <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">space_fn</span><span class="p">)</span> <span class="k">else</span> <span class="n">space_fn</span>
+        <span class="k">assert</span> <span class="n">space</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">space</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">space</span><span class="o">.</span><span class="n">n</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">space</span><span class="o">.</span><span class="n">n</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -870,10 +872,11 @@
 <div class="viewcode-block" id="JumanjiEnv.create">
 <a class="viewcode-back" href="../../../../../api/malthusjax.core.fitness.html#malthusjax.core.fitness.JumanjiEnv.create">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">JumanjiEnv</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">JumanjiEnv</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">jumanji</span>
 
-        <span class="n">env</span> <span class="o">=</span> <span class="n">jumanji</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="n">env_name</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">jumanji_mod</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">jumanji</span>
+        <span class="n">env</span> <span class="o">=</span> <span class="n">jumanji_mod</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="n">env_name</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">env_name</span><span class="o">=</span><span class="n">env_name</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">)</span></div>
 
 
@@ -983,7 +986,7 @@
 <div class="viewcode-block" id="BraxEnv.create">
 <a class="viewcode-back" href="../../../../../api/malthusjax.core.fitness.html#malthusjax.core.fitness.BraxEnv.create">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BraxEnv</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">env_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BraxEnv</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">brax</span><span class="w"> </span><span class="kn">import</span> <span class="n">envs</span>
 
         <span class="n">env</span> <span class="o">=</span> <span class="n">envs</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">env_name</span><span class="o">=</span><span class="n">env_name</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>

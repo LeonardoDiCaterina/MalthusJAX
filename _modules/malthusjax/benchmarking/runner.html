@@ -362,7 +362,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTemporaryFile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">chex</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
@@ -403,8 +403,9 @@
     <span class="n">artifact_options</span><span class="p">:</span> <span class="n">RunArtifactOptions</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_output_options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EngineOutputOptions</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_outputs</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"default_output_options"</span><span class="p">,</span> <span class="n">EngineOutputOptions</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">engine_outputs</span> <span class="ow">or</span> <span class="n">cast</span><span class="p">(</span>
+            <span class="n">EngineOutputOptions</span><span class="p">,</span>
+            <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">engine</span><span class="p">,</span> <span class="s2">"default_output_options"</span><span class="p">,</span> <span class="n">EngineOutputOptions</span><span class="p">()),</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_artifact_options</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunArtifactOptions</span><span class="p">:</span>
@@ -719,12 +720,14 @@
                     <span class="s2">"population_fingerprint"</span><span class="p">,</span>
                     <span class="s2">"population_sha256"</span> <span class="ow">in</span> <span class="n">initialization</span><span class="p">,</span>
                 <span class="p">),</span>
-
             <span class="p">):</span>
                 <span class="k">if</span> <span class="n">requested</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">available</span><span class="p">:</span>
                     <span class="n">unavailable_outputs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"Engine did not supply this output"</span><span class="p">)</span>
             <span class="n">artifacts</span> <span class="o">=</span> <span class="p">{}</span>
-            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">requested</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"archive"</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">export_archive</span><span class="p">),</span> <span class="p">(</span><span class="s2">"pareto"</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">export_pareto</span><span class="p">)):</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">requested</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="s2">"archive"</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">export_archive</span><span class="p">),</span>
+                <span class="p">(</span><span class="s2">"pareto"</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">export_pareto</span><span class="p">),</span>
+            <span class="p">):</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">requested</span><span class="p">:</span>
                     <span class="k">continue</span>
                 <span class="n">payload</span> <span class="o">=</span> <span class="n">engine_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
@@ -739,7 +742,7 @@
                 <span class="k">try</span><span class="p">:</span>
                     <span class="k">with</span> <span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
                         <span class="n">temporary</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-                        <span class="n">np</span><span class="o">.</span><span class="n">savez_compressed</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="o">**</span><span class="n">payload</span><span class="p">)</span>
+                        <span class="n">np</span><span class="o">.</span><span class="n">savez_compressed</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="o">**</span><span class="n">cast</span><span class="p">(</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">payload</span><span class="p">))</span>
                     <span class="n">temporary</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
                 <span class="k">finally</span><span class="p">:</span>
                     <span class="k">if</span> <span class="n">temporary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

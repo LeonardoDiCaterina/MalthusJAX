@@ -962,8 +962,9 @@
 
 
 <span class="c1"># Preserve the existing cache inspection/reset interface for diagnostics.</span>
-<span class="n">_get_evolution_kernel</span><span class="o">.</span><span class="n">cache_clear</span> <span class="o">=</span> <span class="n">_build_evolution_kernel</span><span class="o">.</span><span class="n">cache_clear</span>
-<span class="n">_get_evolution_kernel</span><span class="o">.</span><span class="n">cache_info</span> <span class="o">=</span> <span class="n">_build_evolution_kernel</span><span class="o">.</span><span class="n">cache_info</span>
+<span class="n">_get_evolution_kernel_any</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">_get_evolution_kernel</span>
+<span class="n">_get_evolution_kernel_any</span><span class="o">.</span><span class="n">cache_clear</span> <span class="o">=</span> <span class="n">_build_evolution_kernel</span><span class="o">.</span><span class="n">cache_clear</span>
+<span class="n">_get_evolution_kernel_any</span><span class="o">.</span><span class="n">cache_info</span> <span class="o">=</span> <span class="n">_build_evolution_kernel</span><span class="o">.</span><span class="n">cache_info</span>
 </pre></div>
         </article>
       </div>

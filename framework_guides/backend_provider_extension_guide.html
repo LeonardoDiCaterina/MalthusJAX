@@ -357,16 +357,16 @@
 <p>In MalthusJAX, the <strong>Composer</strong> layer decouples high-level experiment configuration from backend execution via the <strong>Backend Provider</strong> pattern.</p>
 <p>A <strong>Backend Provider</strong> (<code class="docutils literal notranslate"><span class="pre">src/malthusjax/composer/backend_provider.py</span></code>) is a factory bridge that knows how to:</p>
 <ol class="arabic simple">
-<li><p>Parse framework-specific options from an [ExperimentConfig](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/experiment_config.py).</p></li>
+<li><p>Parse framework-specific options from an <a class="reference download internal" download="" href="../_downloads/6dd5559b026227460cfb1d52c82a3ed7/experiment_config.py"><span class="xref download myst">ExperimentConfig</span></a>.</p></li>
 <li><p>Resolve problem evaluators into the format expected by the target engine.</p></li>
-<li><p>Instantiate and wire an engine conforming to the runtime-checkable [Engine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/engine_protocol.py) protocol.</p></li>
+<li><p>Instantiate and wire an engine conforming to the runtime-checkable <a class="reference download internal" download="" href="../_downloads/6a96425603ee60f811bd87edcaa69313/engine_protocol.py"><span class="xref download myst">Engine</span></a> protocol.</p></li>
 </ol>
 <p>By writing a custom <code class="docutils literal notranslate"><span class="pre">BackendProvider</span></code>, you can integrate any evolutionary or optimization library (such as EvoX, PyTorch-based ES, Brax, Gymnax, or proprietary algorithms) and execute them natively inside <code class="docutils literal notranslate"><span class="pre">Composer.quick_run()</span></code>, <code class="docutils literal notranslate"><span class="pre">Composer.compare()</span></code>, or declarative <code class="docutils literal notranslate"><span class="pre">.toml</span></code> benchmark sweeps.</p>
 </section>
 <hr class="docutils" />
 <section id="the-backendprovider-contract">
 <h2>1️⃣ The <code class="docutils literal notranslate"><span class="pre">BackendProvider</span></code> Contract<a class="headerlink" href="#the-backendprovider-contract" title="Link to this heading">¶</a></h2>
-<p>Every backend provider must subclass [BackendProvider](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/backend_provider.py) and implement three core methods:</p>
+<p>Every backend provider must subclass <a class="reference download internal" download="" href="../_downloads/ea6ca4db61a3c996fef7bbf1f73b3875/backend_provider.py"><span class="xref download myst">BackendProvider</span></a> and implement three core methods:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">chex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">malthusjax.composer.engine_protocol</span><span class="w"> </span><span class="kn">import</span> <span class="n">Engine</span>
@@ -428,7 +428,7 @@
 <hr class="docutils" />
 <section id="the-engine-protocol-contract">
 <h2>2️⃣ The <code class="docutils literal notranslate"><span class="pre">Engine</span></code> Protocol Contract<a class="headerlink" href="#the-engine-protocol-contract" title="Link to this heading">¶</a></h2>
-<p>Any engine returned by <code class="docutils literal notranslate"><span class="pre">build_engine()</span></code> must conform to the <code class="docutils literal notranslate"><span class="pre">&#64;runtime_checkable</span></code> [Engine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/engine_protocol.py) protocol:</p>
+<p>Any engine returned by <code class="docutils literal notranslate"><span class="pre">build_engine()</span></code> must conform to the <code class="docutils literal notranslate"><span class="pre">&#64;runtime_checkable</span></code> <a class="reference download internal" download="" href="../_downloads/6a96425603ee60f811bd87edcaa69313/engine_protocol.py"><span class="xref download myst">Engine</span></a> protocol:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">chex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">runtime_checkable</span>
 
@@ -447,13 +447,13 @@
 </ul>
 <blockquote>
 <div><p>[!TIP]
-If you are adapting an external library that does not natively output this dictionary structure, wrap it using [UniversalAdapterEngine](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/adapters/base.py) or write a lightweight 10-line adapter class.</p>
+If you are adapting an external library that does not natively output this dictionary structure, wrap it using <a class="reference download internal" download="" href="../_downloads/37c2c92a4ba72e7b483207ea5c14101b/base.py"><span class="xref download myst">UniversalAdapterEngine</span></a> or write a lightweight 10-line adapter class.</p>
 </div></blockquote>
 </section>
 <hr class="docutils" />
 <section id="registering-your-backend">
 <h2>3️⃣ Registering Your Backend<a class="headerlink" href="#registering-your-backend" title="Link to this heading">¶</a></h2>
-<p>MalthusJAX provides a centralized [BackendRegistry](file:///Users/leonardodicaterina/Documents/GitHub/MalthusJAX/src/malthusjax/composer/backend_registry.py) that strictly enforces contract compliance at registration time.</p>
+<p>MalthusJAX provides a centralized <a class="reference download internal" download="" href="../_downloads/df20e14f18355cf776e637a76ea23449/backend_registry.py"><span class="xref download myst">BackendRegistry</span></a> that strictly enforces contract compliance at registration time.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">malthusjax.composer.backend_registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_backend</span>
 
 <span class="c1"># Instantiate and register your provider</span>

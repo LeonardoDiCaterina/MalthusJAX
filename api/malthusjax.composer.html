@@ -355,6 +355,27 @@
 <p>Composer for building evolutionary experiments.</p>
 <p>The Composer provides a product-first API for quickly running experiments
 with sensible defaults and declarative configuration.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="malthusjax.composer.adapter">
+<span class="sig-prename descclassname"><span class="pre">malthusjax.composer.</span></span><span class="sig-name descname"><span class="pre">adapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">framework</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_mapping</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_translators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metrics_catalog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend_maximizes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/malthusjax/composer/adapters/decorators.html#adapter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#malthusjax.composer.adapter" title="Link to this definition">¶</a></dt>
+<dd><p>Decorator to generate a UniversalAdapterEngine subclass dynamically.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>framework</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the framework (e.g., “evosax”, “qdax”).</p></li>
+<li><p><strong>state_mapping</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Dict[str, Any] mapping “init” and “step” keys to the actual framework method names.</p></li>
+<li><p><strong>eval_translators</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><em>Dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>...</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>]</em><em>]</em>) – Dict[str, Any] mapping EvalMode constants (“native”, “malthusjax”) to callables
+that handle fitness evaluation for that framework.</p></li>
+<li><p><strong>metrics_catalog</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>]</em>) – List[MetricSpec] defining the metrics supported by this adapter.</p></li>
+<li><p><strong>backend_maximizes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[…], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="malthusjax.composer.Composer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">malthusjax.composer.</span></span><span class="sig-name descname"><span class="pre">Composer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">registry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/malthusjax/composer/composer.html#Composer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#malthusjax.composer.Composer" title="Link to this definition">¶</a></dt>
@@ -1636,7 +1657,7 @@ A <code class="docutils literal notranslate"><span class="pre">KeyError</span></
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mo_engine</strong> (<em>MOEngine</em><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>]</em>)</p></li>
+<li><p><strong>mo_engine</strong> (<a class="reference internal" href="malthusjax.engine.html#malthusjax.engine.MOEngine" title="malthusjax.engine.mo.mo_engine.MOEngine"><em>MOEngine</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>]</em>)</p></li>
 <li><p><strong>genome_config</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
 <li><p><strong>maximize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
 <li><p><strong>initial_population</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
@@ -2656,6 +2677,7 @@ non-positive population size/generations, or operator/genome mismatches.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">malthusjax.composer package</a><ul>
+<li><a class="reference internal" href="#malthusjax.composer.adapter"><code class="docutils literal notranslate"><span class="pre">adapter()</span></code></a></li>
 <li><a class="reference internal" href="#malthusjax.composer.Composer"><code class="docutils literal notranslate"><span class="pre">Composer</span></code></a><ul>
 <li><a class="reference internal" href="#malthusjax.composer.Composer.registry"><code class="docutils literal notranslate"><span class="pre">Composer.registry</span></code></a></li>
 <li><a class="reference internal" href="#malthusjax.composer.Composer.config"><code class="docutils literal notranslate"><span class="pre">Composer.config</span></code></a></li>

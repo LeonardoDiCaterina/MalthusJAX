@@ -399,6 +399,8 @@
 </li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.MLPInterpreter.activation">activation (malthusjax.core.fitness.MLPInterpreter attribute)</a>
 </li>
+        <li><a href="api/malthusjax.composer.html#malthusjax.composer.adapter">adapter() (in module malthusjax.composer)</a>
+</li>
         <li><a href="api/malthusjax.core.genome.real_genome.html#malthusjax.core.genome.real_genome.RealGenome.add_noise">add_noise() (malthusjax.core.genome.real_genome.RealGenome method)</a>
 
         <ul>
@@ -459,6 +461,8 @@
           <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.MLPInterpreter.apply">(malthusjax.core.fitness.MLPInterpreter method)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.operators.base.html#malthusjax.operators.base.BaseCrossover.apply_fastpath">apply_fastpath() (malthusjax.operators.base.BaseCrossover method)</a>
 
         <ul>
@@ -477,8 +481,6 @@
           <li><a href="api/malthusjax.operators.mutation.html#malthusjax.operators.mutation.EvosaxGaussianWrapper.apply_fastpath">(malthusjax.operators.mutation.EvosaxGaussianWrapper method)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.composer.engine_protocol.html#malthusjax.composer.engine_protocol.RunOutput.archive">archive (malthusjax.composer.engine_protocol.RunOutput attribute)</a>
 
         <ul>
@@ -1093,8 +1095,14 @@
 </li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.ScalarOutput.compute_loss">compute_loss() (malthusjax.core.fitness.ScalarOutput method)</a>
 </li>
-        <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.compute_resource_map">compute_resource_map() (in module malthusjax.engine.resource_mapper)</a>
+        <li><a href="api/malthusjax.html#malthusjax.compute_resource_map">compute_resource_map() (in module malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.compute_resource_map">(in module malthusjax.engine)</a>
 </li>
+          <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.compute_resource_map">(in module malthusjax.engine.resource_mapper)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.BaseDescriptorFn.compute_rl">compute_rl() (malthusjax.core.fitness.BaseDescriptorFn method)</a>
 
         <ul>
@@ -1312,7 +1320,11 @@
 </li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.crossover">(malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.crossover">(malthusjax.engine.ResourceMap attribute)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.crossover">(malthusjax.GeneticEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.crossover">(malthusjax.ResourceMap attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.operators.html#malthusjax.operators.BlendCrossover.crossover_rate">crossover_rate (malthusjax.operators.BlendCrossover attribute)</a>
@@ -1573,6 +1585,16 @@
           <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.AbstractEngineParams.elitism">(malthusjax.engine.base.AbstractEngineParams attribute)</a>
 </li>
         </ul></li>
+        <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.emitter">emitter (malthusjax.engine.MapElitesEngine attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.emitter">(malthusjax.engine.MOEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.emitter">(malthusjax.MapElitesEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.emitter">(malthusjax.MOEngine attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.genetic_fastengine.html#malthusjax.engine.genetic_fastengine.GeneticEngineParams.enable_multi_device">enable_multi_device (malthusjax.engine.genetic_fastengine.GeneticEngineParams attribute)</a>
 
         <ul>
@@ -1612,6 +1634,10 @@
 </li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.IslandEngineAdapter.engine">(malthusjax.engine.IslandEngineAdapter property)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.PreparedEvolution.engine">(malthusjax.engine.PreparedEvolution attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.PreparedEvolution.engine">(malthusjax.PreparedEvolution attribute)</a>
+</li>
         </ul></li>
         <li><a href="api/malthusjax.benchmarking.html#malthusjax.benchmarking.BenchmarkRunner.engine_outputs">engine_outputs (malthusjax.benchmarking.BenchmarkRunner attribute)</a>
 
@@ -1629,6 +1655,14 @@
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.AbstractEngine.engine_params">(malthusjax.engine.AbstractEngine attribute)</a>
 </li>
           <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.AbstractEngine.engine_params">(malthusjax.engine.base.AbstractEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.engine_params">(malthusjax.engine.MapElitesEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.engine_params">(malthusjax.engine.MOEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.engine_params">(malthusjax.MapElitesEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.engine_params">(malthusjax.MOEngine attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.composer.experiment_config.html#malthusjax.composer.experiment_config.MalthusJAXBackendConfig.engine_type">engine_type (malthusjax.composer.experiment_config.MalthusJAXBackendConfig attribute)</a>
@@ -1786,13 +1820,27 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.evaluation">evaluation (malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.evaluation">(malthusjax.engine.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.evaluation">(malthusjax.ResourceMap attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.genetic_fastengine.html#malthusjax.engine.genetic_fastengine.GeneticEngine.evaluator">evaluator (malthusjax.engine.genetic_fastengine.GeneticEngine attribute)</a>
 
         <ul>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.GeneticEngine.evaluator">(malthusjax.engine.GeneticEngine attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.evaluator">(malthusjax.engine.MapElitesEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.evaluator">(malthusjax.engine.MOEngine attribute)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.evaluator">(malthusjax.GeneticEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.evaluator">(malthusjax.MapElitesEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.evaluator">(malthusjax.MOEngine attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.html#malthusjax.engine.BaseIslandModel.evolve_one">evolve_one() (malthusjax.engine.BaseIslandModel method)</a>
@@ -1822,7 +1870,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.PreparedEvolution.executable">executable (malthusjax.engine.base.PreparedEvolution attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.PreparedEvolution.executable">(malthusjax.engine.PreparedEvolution attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.PreparedEvolution.executable">(malthusjax.PreparedEvolution attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.composer.experiment_config.html#malthusjax.composer.experiment_config.ExperimentConfig.execution">execution (malthusjax.composer.experiment_config.ExperimentConfig attribute)</a>
 
         <ul>
@@ -2243,14 +2297,14 @@
           <li><a href="api/malthusjax.engine.genetic_fastengine.html#malthusjax.engine.genetic_fastengine.GeneticGenerationOutput">(class in malthusjax.engine.genetic_fastengine)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.composer.experiment_config.html#malthusjax.composer.experiment_config.MalthusJAXBackendConfig.genome">genome (malthusjax.composer.experiment_config.MalthusJAXBackendConfig attribute)</a>
 
         <ul>
           <li><a href="api/malthusjax.composer.html#malthusjax.composer.MalthusJAXBackendConfig.genome">(malthusjax.composer.MalthusJAXBackendConfig attribute)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.core.genome.linear_genome.html#malthusjax.core.genome.linear_genome.LinearPopulation.GENOME_CLS">GENOME_CLS (malthusjax.core.genome.linear_genome.LinearPopulation attribute)</a>
 
         <ul>
@@ -2278,7 +2332,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.genome_shape">genome_shape (malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.genome_shape">(malthusjax.engine.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.genome_shape">(malthusjax.ResourceMap attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.composer.experiment_config.html#malthusjax.composer.experiment_config.PopulationConfig.genome_spec">genome_spec (malthusjax.composer.experiment_config.PopulationConfig attribute)</a>
 
         <ul>
@@ -2350,9 +2410,21 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_key_slice">get_key_slice() (malthusjax.engine.resource_mapper.ResourceMap method)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.get_key_slice">(malthusjax.engine.ResourceMap method)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.get_key_slice">(malthusjax.ResourceMap method)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_keys">get_keys() (malthusjax.engine.resource_mapper.ResourceMap method)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.get_keys">(malthusjax.engine.ResourceMap method)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.get_keys">(malthusjax.ResourceMap method)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.html#malthusjax.engine.AbstractGenerationOutput.get_kpi_names">get_kpi_names() (malthusjax.engine.AbstractGenerationOutput class method)</a>
 
         <ul>
@@ -2366,7 +2438,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_output_count">get_output_count() (malthusjax.engine.resource_mapper.ResourceMap method)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.get_output_count">(malthusjax.engine.ResourceMap method)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.get_output_count">(malthusjax.ResourceMap method)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.core.fitness.linear_gp_evaluator.html#malthusjax.core.fitness.linear_gp_evaluator.LinearGPEvaluator.get_program_prediction">get_program_prediction() (malthusjax.core.fitness.linear_gp_evaluator.LinearGPEvaluator method)</a>
 
         <ul>
@@ -2546,9 +2624,17 @@
 </li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.IslandMapElitesAdapter.init_state">(malthusjax.engine.IslandMapElitesAdapter method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.init_state">(malthusjax.engine.MapElitesEngine method)</a>
+</li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngineAdapter.init_state">(malthusjax.engine.MapElitesEngineAdapter method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.init_state">(malthusjax.engine.MOEngine method)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.init_state">(malthusjax.GeneticEngine method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.init_state">(malthusjax.MapElitesEngine method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.init_state">(malthusjax.MOEngine method)</a>
 </li>
         </ul></li>
     </ul></td>
@@ -2676,19 +2762,23 @@
 </li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.key_derivation">(malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.key_derivation">(malthusjax.engine.ResourceMap attribute)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngineParams.key_derivation">(malthusjax.GeneticEngineParams attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.key_derivation">(malthusjax.ResourceMap attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.KeyDerivationStrategy">KeyDerivationStrategy (class in malthusjax.engine.resource_mapper)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.html#malthusjax.KnapsackConfig">KnapsackConfig (class in malthusjax)</a>
 
         <ul>
           <li><a href="api/malthusjax.core.fitness.binary_evaluators.html#malthusjax.core.fitness.binary_evaluators.KnapsackConfig">(class in malthusjax.core.fitness.binary_evaluators)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.core.fitness.binary_evaluators.html#malthusjax.core.fitness.binary_evaluators.KnapsackData">KnapsackData (class in malthusjax.core.fitness.binary_evaluators)</a>
 </li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.KnapsackEnv">KnapsackEnv (class in malthusjax.core.fitness)</a>
@@ -3311,6 +3401,12 @@
           <li><a href="api/malthusjax.html#malthusjax.DistanceMetric.MANHATTAN">(malthusjax.DistanceMetric attribute)</a>
 </li>
         </ul></li>
+        <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine">MapElitesEngine (class in malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine">(class in malthusjax.engine)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngineAdapter">MapElitesEngineAdapter (class in malthusjax.engine)</a>
 </li>
         <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEvolutionState">MapElitesEvolutionState (class in malthusjax.engine)</a>
@@ -3335,8 +3431,6 @@
           <li><a href="api/malthusjax.operators.html#malthusjax.operators.BaseMutation.max_generations">(malthusjax.operators.BaseMutation attribute)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.GymnaxEnv.max_steps">max_steps (malthusjax.core.fitness.GymnaxEnv property)</a>
 
         <ul>
@@ -3347,6 +3441,8 @@
           <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.RLEvaluator.max_steps">(malthusjax.core.fitness.RLEvaluator attribute)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.composer.html#malthusjax.composer.ExecutionConfig.maximize">maximize (malthusjax.composer.ExecutionConfig attribute)</a>
 
         <ul>
@@ -3361,6 +3457,10 @@
           <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.ScalarOutput.maximize">(malthusjax.core.fitness.ScalarOutput attribute)</a>
 </li>
           <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.TensorNeatEvaluator.maximize">(malthusjax.core.fitness.TensorNeatEvaluator attribute)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.maximize">(malthusjax.engine.MapElitesEngine property)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.maximize">(malthusjax.MapElitesEngine property)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.composer.engine_protocol.html#malthusjax.composer.engine_protocol.StepMetrics.mean_fitness">mean_fitness (malthusjax.composer.engine_protocol.StepMetrics attribute)</a>
@@ -3538,6 +3638,12 @@
           <li><a href="api/malthusjax.operators.selection.tournament.html#module-malthusjax.operators.selection.tournament">malthusjax.operators.selection.tournament</a>
 </li>
         </ul></li>
+        <li><a href="api/malthusjax.html#malthusjax.MOEngine">MOEngine (class in malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine">(class in malthusjax.engine)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.composer.html#malthusjax.composer.MOEngineAdapter">MOEngineAdapter (class in malthusjax.composer)</a>
 </li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.MOOutput">MOOutput (class in malthusjax.core.fitness)</a>
@@ -3567,7 +3673,11 @@
 </li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.mutation">(malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.mutation">(malthusjax.engine.ResourceMap attribute)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.mutation">(malthusjax.GeneticEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.mutation">(malthusjax.ResourceMap attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.operators.html#malthusjax.operators.BallMutation.mutation_rate">mutation_rate (malthusjax.operators.BallMutation attribute)</a>
@@ -3721,7 +3831,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.next_key">next_key (malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.next_key">(malthusjax.engine.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.next_key">(malthusjax.ResourceMap attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.composer.node.html#malthusjax.composer.node.Node">Node (class in malthusjax.composer.node)</a>
 </li>
         <li><a href="api/malthusjax.composer.pipeline.html#malthusjax.composer.pipeline.Pipeline.nodes">nodes (malthusjax.composer.pipeline.Pipeline attribute)</a>
@@ -4079,7 +4195,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.num_pairs">num_pairs (malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.num_pairs">(malthusjax.engine.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.num_pairs">(malthusjax.ResourceMap attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.BaseInterpreter.num_params">num_params (malthusjax.core.fitness.BaseInterpreter property)</a>
 
         <ul>
@@ -4304,6 +4426,14 @@
           <li><a href="api/malthusjax.composer.config.html#malthusjax.composer.config.ExperimentLoadResult.pipelines">(malthusjax.composer.config.ExperimentLoadResult attribute)</a>
 </li>
         </ul></li>
+        <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMapper.plan">plan() (malthusjax.engine.resource_mapper.ResourceMapper static method)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMapper.plan">(malthusjax.engine.ResourceMapper static method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMapper.plan">(malthusjax.ResourceMapper static method)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.benchmarking.results.html#malthusjax.benchmarking.results.MetaComparison.plot_boxplot_grid">plot_boxplot_grid() (malthusjax.benchmarking.results.MetaComparison method)</a>
 </li>
         <li><a href="api/malthusjax.benchmarking.html#malthusjax.benchmarking.ComparisonResult.plot_boxplots">plot_boxplots() (malthusjax.benchmarking.ComparisonResult method)</a>
@@ -4357,6 +4487,10 @@
 </li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.pop_size">(malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.pop_size">(malthusjax.engine.ResourceMap attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.pop_size">(malthusjax.ResourceMap attribute)</a>
+</li>
         </ul></li>
         <li><a href="api/malthusjax.html#malthusjax.AbstractEvolutionState.population">population (malthusjax.AbstractEvolutionState attribute)</a>
 
@@ -4408,8 +4542,14 @@
           <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.AbstractEngine.prepare_run">(malthusjax.engine.base.AbstractEngine method)</a>
 </li>
         </ul></li>
-        <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.PreparedEvolution">PreparedEvolution (class in malthusjax.engine.base)</a>
+        <li><a href="api/malthusjax.html#malthusjax.PreparedEvolution">PreparedEvolution (class in malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.PreparedEvolution">(class in malthusjax.engine)</a>
 </li>
+          <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.PreparedEvolution">(class in malthusjax.engine.base)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.BraxEnv.preprocess_obs">preprocess_obs() (malthusjax.core.fitness.BraxEnv method)</a>
 
         <ul>
@@ -4635,6 +4775,8 @@
         <li><a href="api/malthusjax.composer.html#malthusjax.composer.register_emitter">register_emitter() (in module malthusjax.composer)</a>
 </li>
         <li><a href="api/malthusjax.composer.html#malthusjax.composer.register_engine">register_engine() (in module malthusjax.composer)</a>
+</li>
+        <li><a href="api/malthusjax.engine.html#malthusjax.engine.register_engine_catalog">register_engine_catalog() (in module malthusjax.engine)</a>
 </li>
         <li><a href="api/malthusjax.composer.html#malthusjax.composer.register_fitness">register_fitness() (in module malthusjax.composer)</a>
 </li>
@@ -4883,9 +5025,15 @@
 </li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.IslandMapElitesEvolutionState.replace">(malthusjax.engine.IslandMapElitesEvolutionState method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.replace">(malthusjax.engine.MapElitesEngine method)</a>
+</li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEvolutionState.replace">(malthusjax.engine.MapElitesEvolutionState method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.replace">(malthusjax.engine.MOEngine method)</a>
+</li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.replace">(malthusjax.engine.resource_mapper.ResourceMap method)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.replace">(malthusjax.engine.ResourceMap method)</a>
 </li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.RingTopologyIsland.replace">(malthusjax.engine.RingTopologyIsland method)</a>
 </li>
@@ -4898,6 +5046,10 @@
           <li><a href="api/malthusjax.html#malthusjax.KnapsackConfig.replace">(malthusjax.KnapsackConfig method)</a>
 </li>
           <li><a href="api/malthusjax.html#malthusjax.KnapsackEvaluator.replace">(malthusjax.KnapsackEvaluator method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.replace">(malthusjax.MapElitesEngine method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.replace">(malthusjax.MOEngine method)</a>
 </li>
           <li><a href="api/malthusjax.operators.html#malthusjax.operators.BallMutation.replace">(malthusjax.operators.BallMutation method)</a>
 </li>
@@ -5063,6 +5215,8 @@
 </li>
           <li><a href="api/malthusjax.html#malthusjax.RealPopulation.replace">(malthusjax.RealPopulation method)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.replace">(malthusjax.ResourceMap method)</a>
+</li>
         </ul></li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
@@ -5112,12 +5266,32 @@
         </ul></li>
         <li><a href="api/malthusjax.engine.genetic_fastengine.html#malthusjax.engine.genetic_fastengine.GeneticEvolutionState.resource_map">resource_map (malthusjax.engine.genetic_fastengine.GeneticEvolutionState attribute)</a>
 </li>
-        <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap">ResourceMap (class in malthusjax.engine.resource_mapper)</a>
+        <li><a href="api/malthusjax.html#malthusjax.ResourceMap">ResourceMap (class in malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap">(class in malthusjax.engine)</a>
 </li>
+          <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap">(class in malthusjax.engine.resource_mapper)</a>
+</li>
+        </ul></li>
+        <li><a href="api/malthusjax.html#malthusjax.ResourceMapper">ResourceMapper (class in malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMapper">(class in malthusjax.engine)</a>
+</li>
+          <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMapper">(class in malthusjax.engine.resource_mapper)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.composer.experiment_config.html#malthusjax.composer.experiment_config.RunArtifactOptions.retain_history">retain_history (malthusjax.composer.experiment_config.RunArtifactOptions attribute)</a>
 </li>
         <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.PreparedEvolution.return_history">return_history (malthusjax.engine.base.PreparedEvolution attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.PreparedEvolution.return_history">(malthusjax.engine.PreparedEvolution attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.PreparedEvolution.return_history">(malthusjax.PreparedEvolution attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.engine.html#malthusjax.engine.RingTopologyIsland">RingTopologyIsland (class in malthusjax.engine)</a>
 </li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.RLActionSummaryDescriptorFn">RLActionSummaryDescriptorFn (class in malthusjax.core.fitness)</a>
@@ -5319,7 +5493,11 @@
 </li>
           <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.selection">(malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.selection">(malthusjax.engine.ResourceMap attribute)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.selection">(malthusjax.GeneticEngine attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.selection">(malthusjax.ResourceMap attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.benchmarking.html#malthusjax.benchmarking.BenchmarkRunner.serialize_history">serialize_history (malthusjax.benchmarking.BenchmarkRunner attribute)</a>
@@ -5460,8 +5638,6 @@
           <li><a href="api/malthusjax.operators.crossover.real.html#malthusjax.operators.crossover.real.SimulatedBinaryCrossover_injection">(class in malthusjax.operators.crossover.real)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.operators.html#malthusjax.operators.SinglePointCrossover">SinglePointCrossover (class in malthusjax.operators)</a>
 
         <ul>
@@ -5470,6 +5646,8 @@
           <li><a href="api/malthusjax.operators.crossover.binary.html#malthusjax.operators.crossover.binary.SinglePointCrossover">(class in malthusjax.operators.crossover.binary)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/malthusjax.html#malthusjax.BaseGenome.size">size (malthusjax.BaseGenome property)</a>
 
         <ul>
@@ -5597,9 +5775,17 @@
 </li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.IslandMapElitesAdapter.step">(malthusjax.engine.IslandMapElitesAdapter method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngine.step">(malthusjax.engine.MapElitesEngine method)</a>
+</li>
           <li><a href="api/malthusjax.engine.html#malthusjax.engine.MapElitesEngineAdapter.step">(malthusjax.engine.MapElitesEngineAdapter method)</a>
 </li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.MOEngine.step">(malthusjax.engine.MOEngine method)</a>
+</li>
           <li><a href="api/malthusjax.html#malthusjax.GeneticEngine.step">(malthusjax.GeneticEngine method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MapElitesEngine.step">(malthusjax.MapElitesEngine method)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.MOEngine.step">(malthusjax.MOEngine method)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.core.fitness.html#malthusjax.core.fitness.MuJoCoMJXState.step_count">step_count (malthusjax.core.fitness.MuJoCoMJXState attribute)</a>
@@ -5612,6 +5798,10 @@
           <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.AbstractEngineParams.step_logging">(malthusjax.engine.base.AbstractEngineParams attribute)</a>
 </li>
           <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.PreparedEvolution.step_logging">(malthusjax.engine.base.PreparedEvolution attribute)</a>
+</li>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.PreparedEvolution.step_logging">(malthusjax.engine.PreparedEvolution attribute)</a>
+</li>
+          <li><a href="api/malthusjax.html#malthusjax.PreparedEvolution.step_logging">(malthusjax.PreparedEvolution attribute)</a>
 </li>
         </ul></li>
         <li><a href="api/malthusjax.html#malthusjax.StepLoggingConfig">StepLoggingConfig (class in malthusjax)</a>
@@ -5845,7 +6035,13 @@
 </li>
         </ul></li>
         <li><a href="api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.total_rng_budget">total_rng_budget (malthusjax.engine.resource_mapper.ResourceMap attribute)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.ResourceMap.total_rng_budget">(malthusjax.engine.ResourceMap attribute)</a>
 </li>
+          <li><a href="api/malthusjax.html#malthusjax.ResourceMap.total_rng_budget">(malthusjax.ResourceMap attribute)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.operators.selection.tournament.html#malthusjax.operators.selection.tournament.TournamentSelection.tournament_size">tournament_size (malthusjax.operators.selection.tournament.TournamentSelection attribute)</a>
 
         <ul>
@@ -6020,8 +6216,14 @@
           <li><a href="api/malthusjax.composer.pipeline.html#malthusjax.composer.pipeline.Pipeline.validate">(malthusjax.composer.pipeline.Pipeline method)</a>
 </li>
         </ul></li>
-        <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.validate_engine_params">validate_engine_params() (in module malthusjax.engine.base)</a>
+        <li><a href="api/malthusjax.html#malthusjax.validate_engine_params">validate_engine_params() (in module malthusjax)</a>
+
+        <ul>
+          <li><a href="api/malthusjax.engine.html#malthusjax.engine.validate_engine_params">(in module malthusjax.engine)</a>
 </li>
+          <li><a href="api/malthusjax.engine.base.html#malthusjax.engine.base.validate_engine_params">(in module malthusjax.engine.base)</a>
+</li>
+        </ul></li>
         <li><a href="api/malthusjax.core.random.html#malthusjax.core.random.validate_key">validate_key() (in module malthusjax.core.random)</a>
 </li>
         <li><a href="api/malthusjax.html#malthusjax.BinaryGenome.values">values (malthusjax.BinaryGenome attribute)</a>

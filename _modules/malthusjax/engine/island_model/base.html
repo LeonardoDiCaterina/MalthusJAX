@@ -395,8 +395,9 @@
             <span class="k">return</span> <span class="n">evolved_state</span>
         <span class="n">migration_key</span><span class="p">,</span> <span class="n">new_key</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">evolved_state</span><span class="o">.</span><span class="n">rng_key</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
         <span class="n">population</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">migrate</span><span class="p">(</span><span class="n">migration_key</span><span class="p">,</span> <span class="n">evolved_state</span><span class="o">.</span><span class="n">population</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">evolved_state</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">population</span><span class="o">=</span><span class="n">population</span><span class="p">,</span>
-            <span class="n">rng_key</span><span class="o">=</span><span class="n">evolved_state</span><span class="o">.</span><span class="n">rng_key</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">new_key</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="n">evolved_state</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+            <span class="n">population</span><span class="o">=</span><span class="n">population</span><span class="p">,</span> <span class="n">rng_key</span><span class="o">=</span><span class="n">evolved_state</span><span class="o">.</span><span class="n">rng_key</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">new_key</span><span class="p">)</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="BaseIslandModel.init_state">

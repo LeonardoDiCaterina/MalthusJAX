@@ -433,8 +433,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">maxval</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">maxval</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">maximize</span> <span class="o">=</span> <span class="n">maximize</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">step_logging</span> <span class="o">=</span> <span class="n">step_logging</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_run_kernel</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_run_spec</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_run_kernel</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_run_spec</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1"># Precompute CVT Voronoi centroids for static repertoire layout</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">_HAS_QDAX</span> <span class="ow">or</span> <span class="n">compute_cvt_centroids</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -493,6 +493,7 @@
                 <span class="k">lambda</span> <span class="n">state</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">scan</span><span class="p">(</span><span class="n">_loop</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">generations</span><span class="p">)</span>
             <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_run_spec</span> <span class="o">=</span> <span class="n">spec</span>
+        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_kernel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="n">prepared</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_run_kernel</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="n">init_state</span><span class="p">)</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
         <span class="n">capture</span><span class="o">.</span><span class="n">prepared</span><span class="p">()</span>
         <span class="n">warmup_end</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>

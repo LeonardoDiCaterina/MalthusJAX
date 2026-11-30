@@ -696,6 +696,34 @@ and offspring sizes used by the engine.</p>
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="malthusjax.engine.resource_mapper.ResourceMapper">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">malthusjax.engine.resource_mapper.</span></span><span class="sig-name descname"><span class="pre">ResourceMapper</span></span><a class="reference internal" href="../_modules/malthusjax/engine/resource_mapper.html#ResourceMapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#malthusjax.engine.resource_mapper.ResourceMapper" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Static resource-planning facade over <a class="reference internal" href="#malthusjax.engine.resource_mapper.compute_resource_map" title="malthusjax.engine.resource_mapper.compute_resource_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_resource_map()</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="malthusjax.engine.resource_mapper.ResourceMapper.plan">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">selection</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crossover</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mutation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">genome_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pop_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elitism</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/malthusjax/engine/resource_mapper.html#ResourceMapper.plan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#malthusjax.engine.resource_mapper.ResourceMapper.plan" title="Link to this definition">¶</a></dt>
+<dd><p>Compute an immutable <a class="reference internal" href="#malthusjax.engine.resource_mapper.ResourceMap" title="malthusjax.engine.resource_mapper.ResourceMap"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResourceMap</span></code></a> before JIT compilation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>selection</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
+<li><p><strong>crossover</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
+<li><p><strong>mutation</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
+<li><p><strong>genome_config</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>)</p></li>
+<li><p><strong>pop_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>elitism</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#malthusjax.engine.resource_mapper.ResourceMap" title="malthusjax.engine.resource_mapper.ResourceMap"><em>ResourceMap</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
         </article>
@@ -794,6 +822,10 @@ and offspring sizes used by the engine.</p>
 <li><a class="reference internal" href="#malthusjax.engine.resource_mapper.compute_resource_map"><code class="docutils literal notranslate"><span class="pre">compute_resource_map()</span></code></a></li>
 <li><a class="reference internal" href="#malthusjax.engine.resource_mapper.get_resource_summary"><code class="docutils literal notranslate"><span class="pre">get_resource_summary()</span></code></a></li>
 <li><a class="reference internal" href="#malthusjax.engine.resource_mapper.get_step_dimension_flow"><code class="docutils literal notranslate"><span class="pre">get_step_dimension_flow()</span></code></a></li>
+<li><a class="reference internal" href="#malthusjax.engine.resource_mapper.ResourceMapper"><code class="docutils literal notranslate"><span class="pre">ResourceMapper</span></code></a><ul>
+<li><a class="reference internal" href="#malthusjax.engine.resource_mapper.ResourceMapper.plan"><code class="docutils literal notranslate"><span class="pre">ResourceMapper.plan()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

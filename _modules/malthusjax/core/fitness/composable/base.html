@@ -351,7 +351,7 @@
 <span class="sd">  Output   = ScalarOutput | QDOutput(DescriptorFn) | MOOutput</span>
 <span class="sd">  Evaluator = Problem × Output</span>
 
-<span class="sd">See docs/evaluator_design.md for the full design document.</span>
+<span class="sd">See docs/source/evaluator_design.md for the full design document.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -549,11 +549,13 @@
 <span class="sd">    - ``postprocess_action(logits)`` → env-compatible action</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">PRNGKey</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">PRNGKey</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Reset the environment and return initial (obs, state)."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">PRNGKey</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">PRNGKey</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">chex</span><span class="o">.</span><span class="n">Numeric</span><span class="p">,</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Take one step: (obs, state, reward, done, info)."""</span>
         <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 
@@ -914,9 +916,7 @@
         <span class="k">if</span> <span class="n">scalar_output</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">scalar_output</span> <span class="o">=</span> <span class="n">ScalarOutput</span><span class="p">(</span><span class="n">maximize</span><span class="o">=</span><span class="n">maximize</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">descriptor_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">descriptor_fn</span> <span class="o">=</span> <span class="n">GenotypeBoxDescriptorFn</span><span class="p">(</span>
-                <span class="n">num_descriptors</span><span class="o">=</span><span class="n">num_descriptors</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span>
-            <span class="p">)</span>
+            <span class="n">descriptor_fn</span> <span class="o">=</span> <span class="n">GenotypeBoxDescriptorFn</span><span class="p">(</span><span class="n">num_descriptors</span><span class="o">=</span><span class="n">num_descriptors</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">scalar_output</span><span class="o">=</span><span class="n">scalar_output</span><span class="p">,</span> <span class="n">descriptor_fn</span><span class="o">=</span><span class="n">descriptor_fn</span><span class="p">)</span></div>
 
 

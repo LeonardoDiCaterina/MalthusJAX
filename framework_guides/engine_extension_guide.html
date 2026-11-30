@@ -402,7 +402,7 @@ In the flagship <code class="docutils literal notranslate"><span class="pre">Gen
 <p>You rarely need to override <code class="docutils literal notranslate"><span class="pre">run()</span></code>. The <code class="docutils literal notranslate"><span class="pre">AbstractEngine</span></code> implements it using <code class="docutils literal notranslate"><span class="pre">jax.lax.scan</span></code> over the <code class="docutils literal notranslate"><span class="pre">step</span></code> method. This compiles the entire evolution loop—thousands of generations—into a single GPU/TPU execution call.</p>
 <blockquote>
 <div><p>[!NOTE]
-For a comprehensive deep dive into how these methods are implemented in the flagship engine—including advanced asynchronous execution via the <code class="docutils literal notranslate"><span class="pre">ask()</span></code> and <code class="docutils literal notranslate"><span class="pre">tell()</span></code> loop—see the <strong>[GeneticFastEngine Guide](file:///Users/leonardodicaterina/.gemini/antigravity-ide/brain/ca431008-9110-4905-9509-fbd0ec89a09b/genetic_fastengine_guide.md)</strong>.</p>
+For a comprehensive deep dive into how these methods are implemented in the flagship engine—including advanced asynchronous execution via the <code class="docutils literal notranslate"><span class="pre">ask()</span></code> and <code class="docutils literal notranslate"><span class="pre">tell()</span></code> loop—see the <strong><span class="xref myst">GeneticFastEngine Guide</span></strong>.</p>
 </div></blockquote>
 </section>
 <hr class="docutils" />

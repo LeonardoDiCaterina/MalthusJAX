@@ -45,7 +45,7 @@ In the flagship `GeneticEngine`, this strictly follows 5 traceable phases:
 You rarely need to override `run()`. The `AbstractEngine` implements it using `jax.lax.scan` over the `step` method. This compiles the entire evolution loop—thousands of generations—into a single GPU/TPU execution call.
 
 > [!NOTE]
-> For a comprehensive deep dive into how these methods are implemented in the flagship engine—including advanced asynchronous execution via the `ask()` and `tell()` loop—see the **[GeneticFastEngine Guide](file:///Users/leonardodicaterina/.gemini/antigravity-ide/brain/ca431008-9110-4905-9509-fbd0ec89a09b/genetic_fastengine_guide.md)**.
+> For a comprehensive deep dive into how these methods are implemented in the flagship engine—including advanced asynchronous execution via the `ask()` and `tell()` loop—see the **[GeneticFastEngine Guide](genetic_fastengine_guide.md)**.
 
 ---
 

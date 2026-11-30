@@ -369,7 +369,7 @@
 
 
 <div class="viewcode-block" id="KeyDerivationStrategy">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.KeyDerivationStrategy">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.KeyDerivationStrategy">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">KeyDerivationStrategy</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Strategy for deriving RNG keys from master key (resource_map.get_keys).</span>
@@ -388,7 +388,7 @@
 
 
 <div class="viewcode-block" id="ShardingManager">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ShardingManager">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ShardingManager">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ShardingManager</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    GSPMD (General and Simplified Parallelization) layout for population sharding.</span>
@@ -417,7 +417,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">replicated_sharding</span> <span class="o">=</span> <span class="n">NamedSharding</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mesh</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">replicated_spec</span><span class="p">)</span>
 
 <div class="viewcode-block" id="ShardingManager.alloc_population">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ShardingManager.alloc_population">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ShardingManager.alloc_population">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">alloc_population</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a zero-initialized array for a population using the configured sharding.</span>
 
@@ -428,7 +428,7 @@
 
 
 <div class="viewcode-block" id="ShardingManager.split_key_sharded">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ShardingManager.split_key_sharded">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ShardingManager.split_key_sharded">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">split_key_sharded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">num</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Produce a sharded sequence of RNG keys for multi‑device execution.</span>
 
@@ -443,7 +443,7 @@
 
 
 <div class="viewcode-block" id="OperatorAllocation">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.OperatorAllocation">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.OperatorAllocation">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OperatorAllocation</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Allocation details for a single operator stage.</span>
@@ -459,7 +459,7 @@
 
 
 <div class="viewcode-block" id="ResourceMap">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMap">[docs]</a>
 <span class="nd">@struct</span><span class="o">.</span><span class="n">dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ResourceMap</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -482,7 +482,7 @@
     <span class="p">)</span>
 
 <div class="viewcode-block" id="ResourceMap.get_key_slice">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_key_slice">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMap.get_key_slice">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_key_slice</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">slice</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Returns the slice to extract this operator's keys from the master buffer."""</span>
         <span class="n">alloc</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op_name</span><span class="p">)</span>
@@ -490,7 +490,7 @@
 
 
 <div class="viewcode-block" id="ResourceMap.get_output_count">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_output_count">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMap.get_output_count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_output_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Returns the number of items produced by this operator."""</span>
         <span class="n">alloc</span><span class="p">:</span> <span class="n">OperatorAllocation</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">op_name</span><span class="p">)</span>
@@ -498,7 +498,7 @@
 
 
 <div class="viewcode-block" id="ResourceMap.get_keys">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.ResourceMap.get_keys">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMap.get_keys">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">master_key</span><span class="p">:</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">chex</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Derive a flat buffer of RNG keys according to the selected strategy.</span>
 
@@ -522,7 +522,7 @@
 
 
 <div class="viewcode-block" id="compute_resource_map">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.compute_resource_map">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.compute_resource_map">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compute_resource_map</span><span class="p">(</span>
     <span class="n">selection</span><span class="p">:</span> <span class="n">BaseSelection</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="n">crossover</span><span class="p">:</span> <span class="n">BaseCrossover</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
@@ -680,7 +680,7 @@
 
 
 <div class="viewcode-block" id="get_resource_summary">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.get_resource_summary">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.get_resource_summary">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_resource_summary</span><span class="p">(</span><span class="n">rmap</span><span class="p">:</span> <span class="n">ResourceMap</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a cascade data flow summary."""</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">rmap</span><span class="o">.</span><span class="n">selection</span>
@@ -713,7 +713,7 @@
 
 
 <div class="viewcode-block" id="get_step_dimension_flow">
-<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.engine.resource_mapper.get_step_dimension_flow">[docs]</a>
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.get_step_dimension_flow">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_step_dimension_flow</span><span class="p">(</span>
     <span class="n">rmap</span><span class="p">:</span> <span class="n">ResourceMap</span><span class="p">,</span>
     <span class="n">elitism</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
@@ -774,6 +774,35 @@
         <span class="sa">f</span><span class="s2">"     fitness:         (n,) = (</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">,)"</span><span class="p">,</span>
     <span class="p">]</span>
     <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ResourceMapper">
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMapper">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResourceMapper</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Static resource-planning facade over :func:`compute_resource_map`."""</span>
+
+<div class="viewcode-block" id="ResourceMapper.plan">
+<a class="viewcode-back" href="../../../api/malthusjax.engine.resource_mapper.html#malthusjax.ResourceMapper.plan">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plan</span><span class="p">(</span>
+        <span class="n">selection</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">crossover</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">mutation</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">genome_config</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+        <span class="n">pop_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">elitism</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ResourceMap</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Compute an immutable :class:`ResourceMap` before JIT compilation."""</span>
+        <span class="k">return</span> <span class="n">compute_resource_map</span><span class="p">(</span>
+            <span class="n">selection</span><span class="o">=</span><span class="n">selection</span><span class="p">,</span>
+            <span class="n">crossover</span><span class="o">=</span><span class="n">crossover</span><span class="p">,</span>
+            <span class="n">mutation</span><span class="o">=</span><span class="n">mutation</span><span class="p">,</span>
+            <span class="n">genome_config</span><span class="o">=</span><span class="n">genome_config</span><span class="p">,</span>
+            <span class="n">pop_size</span><span class="o">=</span><span class="n">pop_size</span><span class="p">,</span>
+            <span class="n">elitism</span><span class="o">=</span><span class="n">elitism</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
 
 </pre></div>
         </article>
