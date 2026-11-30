@@ -68,12 +68,20 @@ separately. The intervals use paired estimates clustered by seed.
 [Study protocol](configs/publication/part1_confirmatory.json) ·
 [Artifact specification](docs/part1_confirmatory_v2_artifact_spec.md)
 
-> [!NOTE]
-## Integrations and extensions
+## Extending MalthusJAX
 
-The [research workflows](docs/source/research_workflows.md) show tested CPU
-paths and their required extras. See the [extension guide](docs/source/extension_cli_guide.md)
-and [contributor setup](CONTRIBUTING.md) for plugins and development dependencies.
+Every layer is designed to be extended without modifying core engine loops:
+
+- **Representations (`BaseGenome` & `BasePopulation[G]`):** Subclass `BaseGenome` to define single-individual `random_init()`, `autocorrect()`, and `distance()` for your domain encoding, then plug it directly into `BasePopulation[G]`, `MOPopulation[G]`, or `QDPopulation[G]`.
+- **Evaluators (`Transform × Interpreter × Environment × Output`):** Implement a custom `BaseEnvironment` or `BaseInterpreter` to reuse the same task across scalar, Quality-Diversity, and multi-objective engines.
+- **Operators (`BaseMutation`, `BaseCrossover`, `BaseSelection`):** Implement single-candidate or pair arithmetic (`_mutate_one`, `_recombine_one`); Tier-3 `vmap` and `ResourceMapper` handle batching, multiplicity, and PRNG key slicing automatically.
+- **Scaffolding & Compliance Tests:** Generate a boilerplate component and its `pytest` compliance suite via:
+  ```bash
+  python scripts/scaffold.py -t genome -n CustomGenome -k custom_genome
+  ```
+- **Out-of-Tree Packages:** Expose full domain verticals via `malthusjax.plugins` entry points—see [`packages/malthus_neat/`](packages/malthus_neat/README.md), [`packages/malthus_gp/`](packages/malthus_gp/README.md), and [`packages/malthus_optimize/`](packages/malthus_optimize/README.md).
+
+The [research workflows](docs/source/research_workflows.md) show tested CPU paths and their required extras; see the [extension guide](docs/source/extension_cli_guide.md) and [contributor setup](CONTRIBUTING.md) for details.
 
 ### Docker Deployment
 MalthusJAX includes a robust, multi-stage `Dockerfile` to simplify deployment on shared GPU clusters. Isolate optional dependencies (`qdax`, `evosax`, `tensorneat`, `rl`) during the build:
