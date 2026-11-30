@@ -1,38 +1,29 @@
 # `malthus-neat`
 
-**Enterprise-Grade, Hardware-Accelerated Neuroevolution of Augmenting Topologies (NEAT) & QD-NEAT for JAX**
+**JAX-native NEAT and QD-NEAT extension built on MalthusJAX and TensorNEAT.**
 
-[![JAX](https://img.shields.io/badge/JAX-0.4+-blue.svg)](https://github.com/google/jax)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests Passing](https://img.shields.io/badge/tests-45%2F45%20passing-brightgreen.svg)]()
+[![JAX](https://img.shields.io/badge/JAX-0.11+-blue.svg)](https://github.com/google/jax)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
 
-`malthus-neat` delivers high-throughput, GPU-vectorized topology and weight-evolving neural networks. Built on top of **TensorNEAT** and **MalthusJAX**, it eliminates Python graph traversal overheads by mapping evolving neural graphs into **fixed-capacity, JIT-fusible static tensor buffers**.
-
-It features full **Scikit-Learn estimator interoperability**, **Quality-Diversity (QD-NEAT / MAP-Elites)** illumination, **multi-island distributed architectures**, publication-quality visualization, and a production CLI (`mneat`).
+`malthus-neat` is an out-of-tree companion package demonstrating how MalthusJAX's Layer 1–2 contracts (`BaseGenome`, `BaseInterpreter`, `BaseEmitter`) extend to variable-topology neuroevolution. Built on **TensorNEAT**'s fixed-capacity padded graph representation and **MalthusJAX**'s `jax.lax.scan` engines, it adds scikit-learn estimators (`NEATClassifier`, `NEATRegressor`), Quality-Diversity illumination (`NeatQDEvaluator` + MAP-Elites), multi-island search, topology visualization, and the `mneat` CLI.
 
 ---
 
-## 1. Ecosystem Context & What `malthus-neat` Adds
+## 1. Ecosystem Context
 
-`malthus-neat` bridges the gap between raw accelerated research code and standard production machine learning workflows:
+- **[`NEAT-Python`](https://github.com/CodeReclaimers/neat-python)**: Classic CPU implementation using sequential Python loops over dynamic graph objects.
+- **[`TensorNEAT`](https://github.com/EMI-Group/tensorneat)** (*GECCO 2025*, [arXiv:2404.01817](https://arxiv.org/abs/2404.01817)): Tensorizes NEAT topologies into fixed-capacity padded arrays for JAX/GPU execution, primarily targeting RL rollouts.
+- **`malthus-neat`**: Wraps padded `(nodes, conns)` graphs in MalthusJAX Layer 1–2 contracts so they compose unmodified with core `MOEngine` (NSGA-II), `MapElitesEngine`, island topologies, scikit-learn pipelines, TOML serialization, and the `mneat` CLI.
 
-- **[`NEAT-Python`](https://github.com/CodeReclaimers/neat-python)**: The classic CPU-bound Python implementation. While popular and versatile, it runs sequential Python loops over dynamic graph objects, making GPU/TPU acceleration impossible.
-- **[`TensorNEAT`](https://github.com/EMI-Group/tensorneat)** (*GECCO 2024 Best Paper*, [arXiv:2404.01817](https://arxiv.org/abs/2404.01817)): Pioneered the mathematical tensorization of NEAT graphs into fixed-capacity matrices, unlocking massive JAX/GPU acceleration primarily for reinforcement learning (Brax / Gymnax).
-- **`malthus-neat`**: Builds directly on top of `TensorNEAT`'s tensorized genome representations and integrates them into the **`MalthusJAX`** ecosystem, adding Scikit-Learn estimators, Quality-Diversity MAP-Elites, multi-island distributed search, TOML persistence, and a production CLI.
-
-### Feature Comparison Matrix
-
-| Capability | `NEAT-Python` (Legacy) | `TensorNEAT` (GECCO 2024) | `malthus-neat` (Ours) |
+| Capability | `NEAT-Python` | `TensorNEAT` | `malthus-neat` |
 |:---|:---:|:---:|:---:|
-| **Hardware Acceleration** | None (CPU only) | GPU / TPU / CPU (JAX) | **GPU / TPU / CPU (XLA)** |
-| **Vectorized Population Execution** | Sequential Python loop | Vectorized JIT | **Nested `jax.vmap` batching** |
-| **Scikit-Learn API (`fit` / `predict`)** | None (custom loops) | None (research RL API) | **`NEATClassifier` & `NEATRegressor`** |
-| **Quality-Diversity (QD-NEAT)** | Third-party hacks | Not supported | **Native MAP-Elites & 2D Descriptors** |
-| **Multi-Island Distributed Search** | Manual multiprocessing | None | **Native `island_neat` & migration** |
-| **Auditable Model Persistence** | Python `pickle` | Raw checkpoint arrays | **Human-readable, versioned TOML** |
-| **CLI & Batch Orchestration** | None | None | **Production `mneat` executable** |
-| **Visual Diagnostic Subplots** | Graphviz dependency | Basic Matplotlib | **Subplot integration + Graphviz DOT** |
+| **Execution backend** | CPU only | JAX (GPU / TPU / CPU) | **JAX / MalthusJAX (`lax.scan`)** |
+| **Scikit-Learn API (`fit` / `predict`)** | — | — | **`NEATClassifier` & `NEATRegressor`** |
+| **Quality-Diversity (QD-NEAT)** | Custom extensions | — | **`NeatQDEvaluator` + MAP-Elites** |
+| **Multi-Island Composition** | Manual | — | **Composes with core island / MO engines** |
+| **Model Persistence** | `pickle` | Array checkpoints | **TOML** |
+| **CLI & Visualization** | Graphviz | Matplotlib | **`mneat` CLI + Matplotlib / DOT** |
 
 ---
 
@@ -118,9 +109,9 @@ print(f"R² Score: {reg.score(X, y):.4f}")
 
 ---
 
-## 4. Curated Showcases & Generated Diagnostics
+## 4. Examples
 
-The `examples/` directory contains four standalone, production-grade showcases generating publication-ready figures in `examples/plots/`:
+The `examples/` directory contains four standalone scripts generating plots in `examples/plots/`:
 
 | Showcase Script | Domain | Highlights & Diagnostic Figures |
 |:---|:---|:---|
@@ -155,7 +146,7 @@ Explore the comprehensive guides located in [`docs/guides/`](docs/guides/):
 
 ## 6. CLI Reference (`mneat`)
 
-Malthus-NEAT ships with the `mneat` executable for rapid CLI experimentation:
+`malthus-neat` provides the `mneat` CLI for fitting, prediction, and topology export:
 
 ```bash
 # Fit a classifier on CSV data using MAP-Elites
@@ -190,7 +181,7 @@ mneat visualize \
 Run the test suite across unit, integration, and QD tests:
 
 ```bash
-# Run all 45 test suites
+# Run unit, estimator, CLI, and QD tests
 python -m pytest packages/malthus_neat/tests --no-cov -v
 
 # Run lint and code style checks
