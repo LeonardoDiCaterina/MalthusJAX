@@ -1,4 +1,4 @@
-# Part 1 GECCO Confirmatory Benchmark Artifact Specification (Schema v2)
+# Part 1 Confirmatory Benchmark Artifact Specification (Schema v2)
 
 This document describes the upgraded **Part 1 Confirmatory Parity & Steady-State Speed Pipeline (`schema_version: 2`)** implemented in:
 - `configs/publication/part1_confirmatory.json`

@@ -132,12 +132,14 @@ def test_register_no_defaults():
     assert defaults == {}
 
 
-# -- GA is pre-registered via engine/__init__.py --------------------------
+# -- GA is registered via engine catalog registration ----------------------
 
 
 def test_ga_registered_at_import():
-    """Importing malthusjax.engine registers 'ga'."""
-    import malthusjax.engine  # noqa: F401
+    """Calling malthusjax.engine.register_engine_catalog registers 'ga'."""
+    import malthusjax.engine
+
+    malthusjax.engine.register_engine_catalog(register_table)
 
     reg = get_registry()
     assert "ga" in reg

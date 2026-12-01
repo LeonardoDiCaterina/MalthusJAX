@@ -26,7 +26,7 @@ class MOEngineAdapter:
         self,
         mo_engine: MOEngine[Any, Any],
         genome_config: Any,
-        maximize: bool = True,
+        maximize: bool = False,
         initial_population: Any = None,
         history_metrics: Optional[Sequence[str]] = None,
     ):

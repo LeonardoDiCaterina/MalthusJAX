@@ -1,12 +1,12 @@
 # Malthus-Optimize: JAX-Accelerated SciPy Optimization Powered by Composer
 
 [![JAX](https://img.shields.io/badge/Backend-JAX%20%7C%20Flax-blue.svg)](https://github.com/google/jax)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-brightgreen.svg)](https://www.python.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-brightgreen.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Engine: Composer](https://img.shields.io/badge/Engine-MalthusJAX%20Composer-purple.svg)](../../src/malthusjax/composer)
 
-**`malthus-optimize`** is a high-throughput, GPU/TPU-accelerated, limited alternative for Python's standard `scipy.optimize` package. Built on Google JAX and orchestrated directly by the **MalthusJAX Composer Engine**, it delivers up to **10–100× speedups** on continuous multimodal global optimization and non-linear curve fitting while maintaining 100% API compatibility with `scipy.optimize`.
+**`malthus-optimize`** is a vectorized, GPU/TPU-capable, limited alternative for a subset of `scipy.optimize`. Built on Google JAX and orchestrated directly by the **MalthusJAX Composer Engine**, it provides batched evolutionary global optimization and non-linear curve fitting using a SciPy-compatible call interface.
 
 ---
 

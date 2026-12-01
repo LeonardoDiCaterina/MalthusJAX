@@ -1,7 +1,7 @@
 # Malthus-GP: JAX-Native Genetic Programming & Differentiable Symbolic Discovery
 
 [![JAX](https://img.shields.io/badge/Backend-JAX%20%7C%20Flax-blue.svg)](https://github.com/google/jax)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-brightgreen.svg)](https://www.python.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-brightgreen.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000.svg)](https://github.com/astral-sh/ruff)
 

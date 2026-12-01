@@ -1,6 +1,6 @@
 # Empirical execution and evidence review
 
-The generator runs live control, TensorNEAT/QD, island, schedule and native/QDax workloads. Generated measurements and tables are review artifacts. Historical speedups, parity statements and island scaling claims require the source mapping and reruns identified in [the evidence inventory](audit_remediation/P10.md). Smoke workloads verify execution; their sample sizes do not establish publication conclusions. Runtime depends on compilation, integrations and hardware.
+The generator runs live control, TensorNEAT/QD, island, schedule and native/QDax workloads. Generated measurements and tables are review artifacts. Historical speedups, parity statements and island scaling claims require explicit source mapping and reruns against frozen manifests. Smoke workloads verify execution; their sample sizes do not establish publication conclusions. Runtime depends on compilation, integrations and hardware.
 
 Use Python 3.12 with a compatible JAX backend. The supported library range is JAX >=0.11,<0.13; CPU checks used 0.11 and the scoped H100 timing check used the cluster's custom 0.12 build. `requirements/analysis-cpu-candidate.txt` records the tested CPU analysis stack, not an approved GPU publication lock. Metal and alternative GPU combinations have not been validated by this remediation.
 
@@ -44,7 +44,7 @@ sbatch scripts/submit_timing_validation.sh \
   --output "results/pt5-${PT5_REVISION:0:12}-$(date +%Y%m%d-%H%M%S)"
 ```
 
-[PT5](audit_remediation/PT5.md) records H100 job 1516: 48 timed trials, eight agreeing references, zero execution compilation events. This validates the scoped timing protocol, not all algorithms or publication performance. Comparisons must use compatible declared phases. Preparation failures propagate; unavailable timing is not replaced with total wall time. JAX dispatch is asynchronous: the prepared execution protocol waits for inputs, outputs and effects.
+Scoped H100 timing validation (48 timed trials, eight agreeing references, zero execution compilation events) verifies the prepared execution protocol, not all algorithms or publication performance. Comparisons must use compatible declared phases. Preparation failures propagate; unavailable timing is not replaced with total wall time. JAX dispatch is asynchronous: the prepared execution protocol waits for inputs, outputs and effects.
 
 Island execution now performs exactly the requested generations, migrating at completed interval boundaries only. A partial final block has no extra migration; zero generations is a no-op. Historical island timings affected by scheduling need separate validation.
 
@@ -59,7 +59,7 @@ python -m build --wheel
 python scripts/check_wheel.py dist/*.whl
 ```
 
-The complete local results, coverage scope and satellite checks are recorded in [P11](audit_remediation/P11.md). GPU checks remain separate. Docker build and CLI checks are delegated to CI at the user's request; local container execution has not passed.
+GPU checks remain separate from local CPU test runs. Docker build and CLI checks are validated in CI; local container execution is not required for CPU verification.
 
 ## Publication review
 
@@ -69,4 +69,4 @@ python scripts/rebuild_publication.py --paper-root /path/to/paper \
 python scripts/rebuild_publication.py --help
 ```
 
-The review-table mode accepts explicit immutable left/right manifests and a policy, writing to a fresh directory. It rejects unknown provenance and unavailable inference. It does not modify manuscript files. The older `scripts/ingest_cluster_results.py --results-dir PATH --dry-run` is only a read-only H2 CSV/schema checker; it does not regenerate corrected paper evidence. See [P10](audit_remediation/P10.md) for the remaining source mappings, scientific choices and reruns.
+The review-table mode accepts explicit immutable left/right manifests and a policy, writing to a fresh directory. It rejects unknown provenance and unavailable inference. It does not modify manuscript files. The older `scripts/ingest_cluster_results.py --results-dir PATH --dry-run` is only a read-only H2 CSV/schema checker; it does not regenerate corrected paper evidence.

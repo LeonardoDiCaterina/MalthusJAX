@@ -37,6 +37,9 @@ The `GeneticEngine` is the flagship orchestrator. It strictly enforces a 5-phase
 4. **Initialize State**: Call `state = engine.init_state(master_key)`.
 5. **Run**: Call `final_state, history, _ = engine.run(state)`.
 
+> [!NOTE]
+> **Buffer Donation (`donate_argnums`)**: `engine.run(state)` donates the input `state` buffers to XLA for in-place reuse. If you reuse an `initial_population`, `centroids`, or `state` PyTree across multiple runs (e.g., paired comparisons on the same starting population), pass a copy (`pop.copy()` / `jnp.array(..., copy=True)`).
+
 *That's it! You no longer write the `lax.scan` loop yourself.*
 
 ---
