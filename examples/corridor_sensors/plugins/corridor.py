@@ -3,8 +3,15 @@ import jax.numpy as jnp
 from flax import struct
 
 from malthusjax.composer import register_fitness
-from malthusjax.core.fitness import IdentityTransform, OptimizationEvaluator, QDOutput, ScalarOutput
-from malthusjax.core.fitness.composable.base import BaseDescriptorFn, BaseInterpreter, BaseOptimizationEnvironment
+from malthusjax.core.fitness import (
+    BaseDescriptorFn,
+    BaseInterpreter,
+    BaseOptimizationEnvironment,
+    IdentityTransform,
+    OptimizationEvaluator,
+    QDOutput,
+    ScalarOutput,
+)
 
 POINTS = tuple(i / 10 for i in range(11))
 WEIGHTS = (1., 3., 8., 2., 1., 1., 2., 7., 5., 1., 1.)

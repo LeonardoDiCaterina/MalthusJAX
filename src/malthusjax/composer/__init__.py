@@ -41,6 +41,8 @@ from .experiment_config import (
     TensorneatBackendConfig,
 )
 from .mo_factory import MOEngineAdapter, build_mo_engine
+from .qd_factory import MapElitesEngineAdapter, build_qd_engine
+from .qdax_adapter import build_qdax_engine
 
 __all__ = [
     "adapter",
@@ -65,6 +67,9 @@ __all__ = [
     "register_genome",
     "MOEngineAdapter",
     "build_mo_engine",
+    "MapElitesEngineAdapter",
+    "build_qd_engine",
+    "build_qdax_engine",
     "ExperimentConfig",
     "PopulationConfig",
     "ExecutionConfig",

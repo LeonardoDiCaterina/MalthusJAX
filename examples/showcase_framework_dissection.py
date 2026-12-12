@@ -55,7 +55,7 @@ def main():
 
     print("2. Constructing the Native TensorNeatEmitter...")
     # 2. Emitter (MalthusJAX native operator)
-    emitter = TensorNeatEmitter(_batch_size=pop_size, genome=genome)
+    emitter = TensorNeatEmitter(batch_size=pop_size, genome=genome)
 
     print("3. Executing the Rebuilt Evolution Loop in Pure JAX...")
 

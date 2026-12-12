@@ -7,6 +7,7 @@ in a typed, validated, serializable config tree.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, fields
+from dataclasses import replace as dc_replace
 from typing import Any, Dict, List, Optional, Tuple
 
 from .engine_protocol import EngineOutputOptions
@@ -96,10 +97,10 @@ class MalthusJAXBackendConfig(BackendConfig):
     """Native MalthusJAX GA engine configuration."""
 
     name: str = "malthusjax"
-    fitness: Optional[str] = None
-    selection: Optional[str] = None
-    crossover: Optional[str] = None
-    mutation: Optional[str] = None
+    fitness: Optional[Any] = None
+    selection: Optional[Any] = None
+    crossover: Optional[Any] = None
+    mutation: Optional[Any] = None
     engine_type: str = "ga"
     elitism: int = 2
     genome: Optional[str] = None
@@ -112,7 +113,7 @@ class EvosaxBackendConfig(BackendConfig):
 
     name: str = "evosax"
     strategy: str = "SimpleGA"
-    fitness: Optional[str] = None
+    fitness: Optional[Any] = None
     composable: bool = False
     algorithm_kwargs: Dict[str, Any] = field(default_factory=dict)
 
@@ -123,7 +124,7 @@ class QdaxBackendConfig(BackendConfig):
 
     name: str = "qdax"
     strategy_cls: str = "MAPElites"
-    fitness: Optional[str] = None
+    fitness: Optional[Any] = None
     num_descriptors: int = 2
     num_centroids: int = 100
     mutation_sigma: float = 0.1
@@ -278,7 +279,12 @@ class ExperimentConfig:
         if genome_length is None:
             from .config import infer_genome_length
 
-            genome_length = infer_genome_length(kwargs)
+            infer_kwargs = dict(kwargs)
+            if infer_kwargs.get("fitness") is None and isinstance(
+                kwargs.get("backend"), BackendConfig
+            ):
+                infer_kwargs["fitness"] = kwargs["backend"].fitness
+            genome_length = infer_genome_length(infer_kwargs)
 
         if genome_type is None:
             genome_type = "real"
@@ -361,7 +367,37 @@ class ExperimentConfig:
             }
         )
         # Backend config
+        backend: BackendConfig
         raw_backend = kwargs.get("backend", "malthusjax")
+        if isinstance(raw_backend, BackendConfig):
+            updates: Dict[str, Any] = {}
+            if getattr(raw_backend, "fitness", None) is None and kwargs.get("fitness") is not None:
+                updates["fitness"] = kwargs["fitness"]
+            if isinstance(raw_backend, MalthusJAXBackendConfig):
+                for op_name in ("selection", "crossover", "mutation"):
+                    if getattr(raw_backend, op_name) is None and kwargs.get(op_name) is not None:
+                        updates[op_name] = kwargs[op_name]
+                if raw_backend.genome is None and genome_spec is not None:
+                    updates["genome"] = genome_spec
+            if (
+                "initial_population" in kwargs
+                and kwargs["initial_population"] is not None
+                and "initial_population" not in raw_backend.extra_kwargs
+            ):
+                extra_copy = dict(raw_backend.extra_kwargs)
+                extra_copy["initial_population"] = kwargs["initial_population"]
+                updates["extra_kwargs"] = extra_copy
+            backend = dc_replace(raw_backend, **updates) if updates else raw_backend
+            return cls(
+                population=population,
+                execution=execution,
+                logging=logging,
+                output=output,
+                engine_outputs=engine_outputs,
+                artifacts=artifacts,
+                backend=backend,
+            )
+
         backend_name = str(raw_backend).lower()
 
         # Check if custom strategy routes to a different backend
@@ -406,7 +442,6 @@ class ExperimentConfig:
             "seed",
         }
 
-        backend: BackendConfig
         if backend_name in ("evosax", "composable_evosax"):
             strategy = kwargs.get("evosax_strategy", kwargs.get("strategy", "SimpleGA"))
             composable = (backend_name == "composable_evosax") or bool(
@@ -628,7 +663,7 @@ class ExperimentConfig:
             real_only_crossovers = ("blend", "simulated_binary", "uniform_real", "binomial")
             binary_only_crossovers = ("uniform_binary", "single_point")
 
-            if self.backend.crossover:
+            if isinstance(self.backend.crossover, str) and self.backend.crossover:
                 c_name = self.backend.crossover.split(":")[0].strip().lower()
                 if self.population.genome_type == "binary" and any(
                     r in c_name for r in real_only_crossovers

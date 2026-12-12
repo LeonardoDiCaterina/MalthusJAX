@@ -15,8 +15,12 @@ from malthusjax.core.fitness.binary_evaluators import (
 )
 from malthusjax.core.fitness.composable.base import (
     BaseDescriptorFn,
+    BaseEnvironment,
     BaseInterpreter,
+    BaseOptimizationEnvironment,
     BaseOutputMode,
+    BaseRLEnvironment,
+    BaseSupervisedEnvironment,
     BaseTransform,
     GenotypeBoxDescriptorFn,
     IdentityTransform,
@@ -57,10 +61,14 @@ from malthusjax.core.fitness.composable.interpreters import (
 from malthusjax.core.fitness.linear_gp_evaluator import (
     LinearGPEvaluator,
 )
+from malthusjax.core.fitness.mo.evaluator import BaseMOEvaluator
+from malthusjax.core.fitness.qd.evaluator import BaseQDEvaluator
 
 __all__ = [
     "BaseEvaluator",
     "BaseEvaluatorConfig",
+    "BaseMOEvaluator",
+    "BaseQDEvaluator",
     "KnapsackEvaluator",
     "BinarySumEvaluator",
     "LinearGPEvaluator",
@@ -69,6 +77,10 @@ __all__ = [
     "SupervisedEvaluator",
     "RLEvaluator",
     "TensorNeatEvaluator",
+    "BaseEnvironment",
+    "BaseOptimizationEnvironment",
+    "BaseSupervisedEnvironment",
+    "BaseRLEnvironment",
     "BaseTransform",
     "IdentityTransform",
     "BaseInterpreter",

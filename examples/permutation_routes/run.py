@@ -8,13 +8,9 @@ import numpy as np
 from flax import struct
 
 from malthusjax.benchmarking.runner import BenchmarkRunner
-from malthusjax.composer import EngineOutputOptions, build_mo_engine
-from malthusjax.composer.adapters.map_elites_adapter import MapElitesEngineAdapter
-from malthusjax.core.fitness.base import BaseEvaluatorConfig
-from malthusjax.core.fitness.mo.evaluator import BaseMOEvaluator
-from malthusjax.core.fitness.qd.evaluator import BaseQDEvaluator
+from malthusjax.composer import EngineOutputOptions, build_mo_engine, build_qd_engine
+from malthusjax.core.fitness import BaseEvaluatorConfig, BaseMOEvaluator, BaseQDEvaluator
 from malthusjax.core.genome.categorical_genome import CategoricalGenome, CategoricalGenomeConfig
-from malthusjax.engine.qd.map_elites import MapElitesEngine, MapElitesEngineParams
 from malthusjax.operators.crossover import OrderCrossover
 from malthusjax.operators.emitters.genetic import GeneticCrossoverEmitter, GeneticMutationEmitter
 from malthusjax.operators.emitters.mixing import MixingEmitter
@@ -73,7 +69,7 @@ class Layout(BaseQDEvaluator):
 
 def emitter():
     return GeneticMutationEmitter(
-        mutation=SwapMutation(mutation_rate=1.0), genome_config=CONFIG, _batch_size=POP
+        mutation=SwapMutation(mutation_rate=1.0), genome_config=CONFIG, batch_size=POP
     )
 
 
@@ -87,24 +83,19 @@ def main():
         pop_size=POP,
         generations=GENERATIONS,
     )
-    qd = MapElitesEngineAdapter(
-        MapElitesEngine(
-            emitter=MixingEmitter(
-                emitter().replace(_batch_size=POP // 2),
-                GeneticCrossoverEmitter(
-                    crossover=OrderCrossover(),
-                    genome_config=CONFIG,
-                    _batch_size=POP // 2,
-                ),
-            ),
-            evaluator=Layout(config=evaluator_config, data=None),
-            engine_params=MapElitesEngineParams(
-                pop_size=POP, num_generations=GENERATIONS, maximize=False
+    qd = build_qd_engine(
+        Layout(config=evaluator_config, data=None),
+        MixingEmitter(
+            emitter().replace(batch_size=POP // 2),
+            GeneticCrossoverEmitter(
+                crossover=OrderCrossover(),
+                genome_config=CONFIG,
+                batch_size=POP // 2,
             ),
         ),
-        POP,
-        False,
-        None,
+        pop_size=POP,
+        generations=GENERATIONS,
+        maximize=False,
         centroids=jnp.array(GRID),
     )
 

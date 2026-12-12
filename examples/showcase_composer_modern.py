@@ -20,10 +20,9 @@ import jax
 import jax.numpy as jnp
 
 from malthusjax.benchmarking.runner import BenchmarkRunner
-from malthusjax.composer.backend_registry import register_backend
-from malthusjax.composer.engine_factory import EngineFactory
-from malthusjax.composer.engine_protocol import Engine
-from malthusjax.composer.experiment_config import (
+from malthusjax.composer import (
+    Engine,
+    EngineFactory,
     ExecutionConfig,
     ExperimentConfig,
     GenericBackendConfig,
@@ -31,6 +30,7 @@ from malthusjax.composer.experiment_config import (
     MalthusJAXBackendConfig,
     OutputConfig,
     PopulationConfig,
+    register_backend,
 )
 
 

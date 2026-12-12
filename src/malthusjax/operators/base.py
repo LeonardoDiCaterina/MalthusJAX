@@ -266,6 +266,32 @@ class BaseMutation(Generic[G, C]):
         new_genes_flat = cast(G, jax.tree_util.tree_map(flatten_fn, nested_offspring))
         return population.spawn_offspring(new_genes_flat)
 
+    def apply(
+        self,
+        key: chex.Array,
+        population: BasePopulation[G],
+        config: C,
+        generation: int = 0,
+    ) -> BasePopulation[G]:
+        """Single-key convenience wrapper around :meth:`__call__`.
+
+        Automatically budgets and splits ``key`` for ``population`` so standalone
+        users do not need to call ``num_keys()`` and ``jax.random.split()`` manually.
+        Engines and ``ResourceMapper`` should continue using :meth:`__call__` with
+        pre-allocated key buffers.
+        """
+        in_len = (
+            self.input_length
+            if self.input_length > 0
+            else (
+                population.genes.values.shape[0]
+                if hasattr(population.genes, "values")
+                else len(population)
+            )
+        )
+        all_keys = jax.random.split(key, self.num_keys((in_len,)))
+        return self(all_keys, population, config=config, generation=generation)
+
 
 @struct.dataclass
 class BaseCrossover(Generic[G, C]):
@@ -539,6 +565,23 @@ class BaseCrossover(Generic[G, C]):
         new_genes_flat = cast(G, jax.tree_util.tree_map(flatten_fn, nested_offspring))
         return p1_pop.spawn_offspring(new_genes_flat)
 
+    def apply(
+        self,
+        key: chex.Array,
+        p1_pop: BasePopulation[G],
+        p2_pop: BasePopulation[G],
+        config: C,
+        generation: int = 0,
+    ) -> BasePopulation[G]:
+        """Single-key convenience wrapper around :meth:`__call__`.
+
+        Automatically splits ``key`` into the exact key budget required by
+        ``(p1_pop, p2_pop)`` for standalone experimentation.
+        """
+        in_len = self._parent_batch_length(p1_pop.genes, p2_pop.genes)
+        all_keys = jax.random.split(key, self.num_keys((in_len,)))
+        return self(all_keys, p1_pop, p2_pop, config=config, generation=generation)
+
 
 @struct.dataclass
 class BaseSelection(Generic[P, C]):
@@ -633,3 +676,17 @@ class BaseSelection(Generic[P, C]):
         parent_idx = self._select(keys, fitness, config, **kwargs)
         elite_idx = self.get_elite_indices(fitness)
         return parent_idx, elite_idx
+
+    def apply(
+        self, key: chex.Array, population: P, config: Optional[C] = None, **kwargs: Any
+    ) -> Tuple[chex.Array, chex.Array]:
+        """Single-key convenience wrapper around :meth:`__call__`.
+
+        Automatically binds ``input_length`` (if unset) and splits ``key`` according
+        to :meth:`num_keys` for standalone experimentation.
+        """
+        fitness: Any = getattr(population, "fitness", population)
+        op = self.set_input_length(fitness.shape[0]) if self.input_length <= 0 else self
+        n_keys = op.num_keys(fitness.shape)
+        keys = jax.random.split(key, n_keys) if n_keys > 0 else key
+        return op(keys, population, config=config, **kwargs)

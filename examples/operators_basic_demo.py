@@ -120,7 +120,7 @@ def main() -> None:
     emitter = GeneticMutationEmitter(
         mutation=mutation,
         genome_config=config,
-        _batch_size=batch_size,
+        batch_size=batch_size,
     )
 
     total_emit_keys = emitter.num_keys()

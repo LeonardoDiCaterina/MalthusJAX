@@ -75,7 +75,7 @@ evaluator = ZDT1Evaluator.create(ZDT1Config(num_dims=dim))
 mutation = PolynomialMutation(mutation_rate=1.0 / dim, eta=20.0, clip=True)
 
 emitter = GeneticMutationEmitter(
-    mutation=mutation, genome_config=genome_config, _batch_size=pop_size
+    mutation=mutation, genome_config=genome_config, batch_size=pop_size
 )
 
 # 4. Engine Assembly

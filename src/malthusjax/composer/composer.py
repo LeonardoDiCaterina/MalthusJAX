@@ -121,7 +121,7 @@ class Composer:
         output_dir: Optional[Path | str] = None,
         engine: Optional[Any] = None,
         # Backend selection
-        backend: str = "malthusjax",
+        backend: Any = "malthusjax",
         engine_type: str = "ga",
         evosax_strategy: str = "SimpleGA",
         qdax_strategy: str = "MAPElites",
@@ -133,13 +133,13 @@ class Composer:
         qdax_num_descriptors: int = 2,
         qdax_num_centroids: int = 100,
         qdax_mutation_sigma: float = 0.1,
-        # Real operator specifications (malthusjax backend)
+        # Real operator specifications (malthusjax backend: string specs or typed instances)
         strategy: Optional[BaseStrategy] = None,
         genome: Optional[str] = None,
         fitness: Optional[Any] = None,
-        selection: Optional[str] = None,
-        crossover: Optional[str] = None,
-        mutation: Optional[str] = None,
+        selection: Optional[Any] = None,
+        crossover: Optional[Any] = None,
+        mutation: Optional[Any] = None,
         genome_type: Optional[str] = None,
         pop_size: int = 50,
         generations: int = 100,

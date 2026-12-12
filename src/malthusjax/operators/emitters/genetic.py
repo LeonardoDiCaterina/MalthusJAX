@@ -19,18 +19,33 @@ class GeneticMutationEmitter(BaseEmitter):
 
     mutation: BaseMutation[Any, Any] = struct.field(pytree_node=False)
     genome_config: Any = struct.field(pytree_node=False)
-    _batch_size: int = struct.field(pytree_node=False)
+    batch_size: int = struct.field(pytree_node=False, default=1)
+
+    def __init__(
+        self,
+        mutation: BaseMutation[Any, Any],
+        genome_config: Any,
+        batch_size: Optional[int] = None,
+        *,
+        _batch_size: Optional[int] = None,
+    ) -> None:
+        resolved = _batch_size if _batch_size is not None else batch_size
+        if resolved is None:
+            raise TypeError("GeneticMutationEmitter requires 'batch_size'")
+        object.__setattr__(self, "mutation", mutation)
+        object.__setattr__(self, "genome_config", genome_config)
+        object.__setattr__(self, "batch_size", int(resolved))
 
     @property
-    def batch_size(self) -> int:
-        return self._batch_size
+    def _batch_size(self) -> int:
+        return self.batch_size
 
     @property
     def num_keys_per_atomic_operation(self) -> int:
         return self.mutation.num_keys_per_atomic_operation
 
     def set_input_length(self, length: int) -> "GeneticMutationEmitter":
-        return self.replace(_batch_size=length)  # type: ignore[attr-defined]
+        return self.replace(batch_size=length)  # type: ignore[attr-defined]
 
     def init(
         self, key: chex.Array, initial_population: BasePopulation[Any], params: Any = None
@@ -98,18 +113,33 @@ class GeneticCrossoverEmitter(BaseEmitter):
 
     crossover: BaseCrossover[Any, Any] = struct.field(pytree_node=False)
     genome_config: Any = struct.field(pytree_node=False)
-    _batch_size: int = struct.field(pytree_node=False)
+    batch_size: int = struct.field(pytree_node=False, default=1)
+
+    def __init__(
+        self,
+        crossover: BaseCrossover[Any, Any],
+        genome_config: Any,
+        batch_size: Optional[int] = None,
+        *,
+        _batch_size: Optional[int] = None,
+    ) -> None:
+        resolved = _batch_size if _batch_size is not None else batch_size
+        if resolved is None:
+            raise TypeError("GeneticCrossoverEmitter requires 'batch_size'")
+        object.__setattr__(self, "crossover", crossover)
+        object.__setattr__(self, "genome_config", genome_config)
+        object.__setattr__(self, "batch_size", int(resolved))
 
     @property
-    def batch_size(self) -> int:
-        return self._batch_size
+    def _batch_size(self) -> int:
+        return self.batch_size
 
     @property
     def num_keys_per_atomic_operation(self) -> int:
         return self.crossover.num_keys_per_atomic_operation
 
     def set_input_length(self, length: int) -> "GeneticCrossoverEmitter":
-        return self.replace(_batch_size=length)  # type: ignore[attr-defined]
+        return self.replace(batch_size=length)  # type: ignore[attr-defined]
 
     def init(
         self, key: chex.Array, initial_population: BasePopulation[Any], params: Any = None
@@ -191,11 +221,30 @@ class GeneticMixingEmitter(BaseEmitter):
     crossover: BaseCrossover[Any, Any] = struct.field(pytree_node=False)
     variation_percentage: float = struct.field(pytree_node=False)
     genome_config: Any = struct.field(pytree_node=False)
-    _batch_size: int = struct.field(pytree_node=False)
+    batch_size: int = struct.field(pytree_node=False, default=1)
+
+    def __init__(
+        self,
+        mutation: BaseMutation[Any, Any],
+        crossover: BaseCrossover[Any, Any],
+        variation_percentage: float,
+        genome_config: Any,
+        batch_size: Optional[int] = None,
+        *,
+        _batch_size: Optional[int] = None,
+    ) -> None:
+        resolved = _batch_size if _batch_size is not None else batch_size
+        if resolved is None:
+            raise TypeError("GeneticMixingEmitter requires 'batch_size'")
+        object.__setattr__(self, "mutation", mutation)
+        object.__setattr__(self, "crossover", crossover)
+        object.__setattr__(self, "variation_percentage", variation_percentage)
+        object.__setattr__(self, "genome_config", genome_config)
+        object.__setattr__(self, "batch_size", int(resolved))
 
     @property
-    def batch_size(self) -> int:
-        return self._batch_size
+    def _batch_size(self) -> int:
+        return self.batch_size
 
     @property
     def num_keys_per_atomic_operation(self) -> int:
@@ -205,7 +254,7 @@ class GeneticMixingEmitter(BaseEmitter):
         )
 
     def set_input_length(self, length: int) -> "GeneticMixingEmitter":
-        return self.replace(_batch_size=length)  # type: ignore[attr-defined]
+        return self.replace(batch_size=length)  # type: ignore[attr-defined]
 
     def init(
         self, key: chex.Array, initial_population: BasePopulation[Any], params: Any = None
