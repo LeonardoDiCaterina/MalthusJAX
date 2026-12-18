@@ -110,7 +110,7 @@ k_init, k_run = jr.split(key)
 # 2. Components
 init_pop = RealPopulation.init_random(k_init, config, size=128)
 mutation = GaussianMutation(mutation_rate=0.2, mutation_strength=0.1)
-emitter = GeneticMutationEmitter(mutation=mutation, genome_config=config, _batch_size=128)
+emitter = GeneticMutationEmitter(mutation=mutation, genome_config=config, batch_size=128)
 
 # 3. Engine setup (assuming centroids shape (num_centroids, num_descriptors))
 engine = MapElitesEngine(

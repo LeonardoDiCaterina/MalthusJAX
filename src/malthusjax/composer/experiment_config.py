@@ -26,6 +26,19 @@ class RunArtifactOptions:
                 raise ValueError(f"{option.name} must be a boolean")
 
 
+def _sanitize_config_value(value: Any) -> Any:
+    """Recursively ensure config dict values are JSON/TOML-friendly primitives."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, dict):
+        return {str(k): _sanitize_config_value(v) for k, v in value.items()}
+    if isinstance(value, tuple):
+        return tuple(_sanitize_config_value(v) for v in value)
+    if isinstance(value, list):
+        return [_sanitize_config_value(v) for v in value]
+    return repr(value)
+
+
 def normalize_output_aliases(options: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize the legacy history flag within a single configuration scope."""
     normalized = dict(options)
@@ -182,8 +195,18 @@ class ExperimentConfig:
     # ── Serialization ──
 
     def to_dict(self) -> Dict[str, Any]:
-        """Serialize to a nested dict compatible with JSON / TOML serialization."""
-        return asdict(self)
+        """Serialize to a nested dict compatible with JSON / TOML serialization.
+
+        Declarative configs (using string operator specs) round-trip losslessly
+        through :meth:`from_dict`. Live Python operator or evaluator instances
+        are serialized safely via ``repr()`` so logging and metadata export
+        never crash.
+        """
+        try:
+            raw = asdict(self)
+        except Exception:
+            raw = {f.name: getattr(self, f.name) for f in fields(self)}
+        return _sanitize_config_value(raw)
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "ExperimentConfig":

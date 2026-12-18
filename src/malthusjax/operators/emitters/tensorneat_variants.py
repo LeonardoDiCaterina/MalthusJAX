@@ -22,20 +22,35 @@ class TensorNeatMutationEmitter(AtomicEmitter):
     Quality-Diversity Emitter for TensorNEAT graphs that only applies mutation.
     """
 
-    _batch_size: int = struct.field(pytree_node=False)
-    genome: Any = struct.field(pytree_node=False)
+    batch_size: int = struct.field(pytree_node=False, default=1)
+    genome: Any = struct.field(pytree_node=False, default=None)
     mutation: Any = struct.field(pytree_node=False, default=None)
 
+    def __init__(
+        self,
+        batch_size: Optional[int] = None,
+        genome: Any = None,
+        mutation: Any = None,
+        *,
+        _batch_size: Optional[int] = None,
+    ) -> None:
+        resolved = _batch_size if _batch_size is not None else batch_size
+        if resolved is None:
+            raise TypeError("TensorNeatMutationEmitter requires 'batch_size'")
+        object.__setattr__(self, "batch_size", int(resolved))
+        object.__setattr__(self, "genome", genome)
+        object.__setattr__(self, "mutation", mutation)
+
     @property
-    def batch_size(self) -> int:
-        return self._batch_size
+    def _batch_size(self) -> int:
+        return self.batch_size
 
     @property
     def num_keys_per_atomic_operation(self) -> int:
         return 1
 
     def set_input_length(self, length: int) -> "TensorNeatMutationEmitter":
-        return self.replace(_batch_size=length)  # type: ignore[attr-defined]
+        return self.replace(batch_size=length)  # type: ignore[attr-defined]
 
     def init(
         self, key: chex.Array, initial_population: BasePopulation[Any], params: Any = None

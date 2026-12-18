@@ -127,7 +127,7 @@ k_init, k_run = jr.split(key)
 # 2. Components
 init_pop = RealPopulation.init_random(k_init, config, size=100)
 mutation = GaussianMutation(mutation_rate=0.1, mutation_strength=0.1)
-emitter = GeneticMutationEmitter(mutation=mutation, genome_config=config, _batch_size=100)
+emitter = GeneticMutationEmitter(mutation=mutation, genome_config=config, batch_size=100)
 
 # 3. Engine setup (assuming custom multi-objective evaluator)
 engine = MOEngine(

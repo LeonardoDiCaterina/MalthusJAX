@@ -83,7 +83,7 @@ cfg = CategoricalGenomeConfig(num_categories=4, shape=(4,), is_permutation=True)
 engine = build_mo_engine(
     JobPlacement(config=BaseEvaluatorConfig(maximize=False), data=None),
     GeneticMutationEmitter(
-        mutation=SwapMutation(mutation_rate=1.0), genome_config=cfg, _batch_size=8,
+        mutation=SwapMutation(mutation_rate=1.0), genome_config=cfg, batch_size=8,
     ),
     genome_type="categorical", genome_config=cfg, pop_size=8, generations=3,
 )
