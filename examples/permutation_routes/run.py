@@ -112,14 +112,14 @@ def main():
         )
         if run.status != "success":
             raise RuntimeError(run.error)
-        with np.load(run.artifacts[name], allow_pickle=False) as designs:
-            for index, route in enumerate(designs["genotypes"]):
-                length, latency, *_ = exact_metrics(route.tolist())
-                if name == "pareto":
-                    np.testing.assert_allclose(designs["objectives"][index], [length, latency])
-                else:
-                    np.testing.assert_allclose(designs["archive_fitness"][index], -length)
-            print(f"{name}: verified {len(designs['genotypes'])} routes in {run.artifacts[name]}")
+        designs = run.load_pareto() if name == "pareto" else run.load_archive()
+        for index, route in enumerate(designs["genotypes"]):
+            length, latency, *_ = exact_metrics(route.tolist())
+            if name == "pareto":
+                np.testing.assert_allclose(designs["objectives"][index], [length, latency])
+            else:
+                np.testing.assert_allclose(designs["archive_fitness"][index], -length)
+        print(f"{name}: verified {len(designs['genotypes'])} routes in {run.artifacts[name]}")
 
 
 if __name__ == "__main__":

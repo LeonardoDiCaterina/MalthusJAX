@@ -41,9 +41,11 @@ jobs:
             examples/operators_basic_demo.py \
             examples/binary_genome_test_string.py \
             examples/showcase/05_multiobjective_nsga2.py \
+            examples/showcase_composer_modern.py \
             examples/showcase_framework_dissection.py \
             examples/showcase_universal_composition.py \
-            tests/test_maintained_examples.py
+            tests/test_maintained_examples.py \
+            tests/test_p1_ergonomics.py
 
       - name: Execute maintained examples & quickstart smoke tests
         env:

@@ -5,7 +5,6 @@ import math
 from pathlib import Path
 
 import jax.numpy as jnp
-import numpy as np
 
 from malthusjax.composer import Composer
 from malthusjax.core.genome.real_genome import RealGenome
@@ -51,12 +50,12 @@ def main():
             )
             print("  sensor positions", layout.tolist())
         if "archive" in run.artifacts:
-            with np.load(run.artifacts["archive"]) as archive:
-                designs = [
-                    decoder.apply(RealGenome(values=jnp.asarray(genes))).tolist()
-                    for genes in archive["genotypes"]
-                ]
-                print("  occupied cells and designs", list(zip(archive["cell_index"], designs)))
+            archive = run.load_archive()
+            designs = [
+                decoder.apply(RealGenome(values=jnp.asarray(genes))).tolist()
+                for genes in archive["genotypes"]
+            ]
+            print("  occupied cells and designs", list(zip(archive["cell_index"], designs)))
 
 
 if __name__ == "__main__":

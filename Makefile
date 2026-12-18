@@ -276,6 +276,7 @@ MAINTAINED_EXAMPLES := \
 	examples/operators_basic_demo.py \
 	examples/binary_genome_test_string.py \
 	examples/showcase/05_multiobjective_nsga2.py \
+	examples/showcase_composer_modern.py \
 	examples/showcase_framework_dissection.py \
 	examples/showcase_universal_composition.py
 

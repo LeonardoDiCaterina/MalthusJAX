@@ -201,3 +201,44 @@ def test_p1_5_build_qd_engine() -> None:
     out = engine.run_once(jr.PRNGKey(7))
     assert "best_fitness" in out["summary"]
     assert out["summary"]["coverage"] > 0.0
+
+
+def test_p2_3_result_archive_and_pareto_helpers(tmp_path: Path) -> None:
+    """P2.3: RunResult and ExperimentResult load archive/pareto .npz artifacts ergonomically."""
+    import numpy as np
+
+    from malthusjax.benchmarking.results import ExperimentResult, RunResult
+
+    archive_path = tmp_path / "archive.npz"
+    pareto_path = tmp_path / "pareto.npz"
+    np.savez(
+        archive_path,
+        genotypes=np.array([[1.0, 2.0], [3.0, 4.0]]),
+        archive_fitness=np.array([-1.0, -2.0]),
+    )
+    np.savez(
+        pareto_path,
+        genotypes=np.array([[0.1, 0.9]]),
+        objectives=np.array([[0.1, 0.68]]),
+    )
+
+    run = RunResult(
+        seed=42,
+        status="success",
+        metrics={"best_fitness": 0.1},
+        artifacts={"archive": str(archive_path), "pareto": str(pareto_path)},
+        solution={"value": [0.1, 0.9], "fitness": 0.1},
+    )
+    exp = ExperimentResult(name="p2_test", runs=[run])
+
+    assert np.allclose(run.load_archive()["genotypes"], [[1.0, 2.0], [3.0, 4.0]])
+    assert np.allclose(run.load_pareto()["objectives"], [[0.1, 0.68]])
+    assert np.allclose(exp.load_archive()["archive_fitness"], [-1.0, -2.0])
+    assert np.allclose(exp.load_pareto()["genotypes"], [[0.1, 0.9]])
+    assert 42 in exp.load_archives()
+    assert 42 in exp.load_paretos()
+    sol = run.best_solution_array()
+    assert sol is not None and np.allclose(sol, [0.1, 0.9])
+
+    with pytest.raises(KeyError):
+        run.load_artifact("missing")

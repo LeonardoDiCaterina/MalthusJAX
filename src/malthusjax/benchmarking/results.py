@@ -123,6 +123,41 @@ class RunResult:
         """
         return self.metrics
 
+    def load_artifact(self, name: str) -> Dict[str, np.ndarray]:
+        """Load a named ``.npz`` artifact recorded in :attr:`artifacts`.
+
+        Parameters
+        ----------
+        name : str
+            Artifact key (e.g. ``"archive"`` or ``"pareto"``).
+
+        Returns
+        -------
+        Dict[str, np.ndarray]
+            Mapping from array names to eagerly loaded NumPy arrays.
+        """
+        if name not in self.artifacts:
+            raise KeyError(
+                f"Artifact {name!r} not present on RunResult (available: {sorted(self.artifacts)})"
+            )
+        path = Path(self.artifacts[name])
+        with np.load(path, allow_pickle=False) as archive:
+            return {key: archive[key] for key in archive.files}
+
+    def load_archive(self) -> Dict[str, np.ndarray]:
+        """Load the exported QD archive (``run.artifacts['archive']``)."""
+        return self.load_artifact("archive")
+
+    def load_pareto(self) -> Dict[str, np.ndarray]:
+        """Load the exported Pareto front (``run.artifacts['pareto']``)."""
+        return self.load_artifact("pareto")
+
+    def best_solution_array(self) -> Optional[np.ndarray]:
+        """Return ``self.solution['value']`` as a NumPy array, or ``None`` if unavailable."""
+        if self.solution is None or "value" not in self.solution:
+            return None
+        return np.asarray(self.solution["value"])
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "RunResult":
         """Reconstruct a :class:`RunResult` from a dictionary produced by
@@ -255,6 +290,22 @@ class ExperimentResult:
 
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), allow_nan=False)
+
+    def load_archive(self, seed_index: int = 0) -> Dict[str, np.ndarray]:
+        """Load the exported QD archive for ``self.runs[seed_index]``."""
+        return self.runs[seed_index].load_archive()
+
+    def load_pareto(self, seed_index: int = 0) -> Dict[str, np.ndarray]:
+        """Load the exported Pareto front for ``self.runs[seed_index]``."""
+        return self.runs[seed_index].load_pareto()
+
+    def load_archives(self) -> Dict[int, Dict[str, np.ndarray]]:
+        """Load exported QD archives for all runs that produced one, keyed by seed."""
+        return {run.seed: run.load_archive() for run in self.runs if "archive" in run.artifacts}
+
+    def load_paretos(self) -> Dict[int, Dict[str, np.ndarray]]:
+        """Load exported Pareto fronts for all runs that produced one, keyed by seed."""
+        return {run.seed: run.load_pareto() for run in self.runs if "pareto" in run.artifacts}
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "ExperimentResult":
