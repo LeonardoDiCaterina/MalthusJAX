@@ -41,11 +41,16 @@ EXCLUDE_FILENAMES = {
 }
 
 TEXT_EXTS = {".py", ".md", ".toml", ".txt", ".json", ".sh", ".rst", ".yml", ".yaml", ".ipynb"}
+TEXT_FILENAMES = {"LICENSE", "Makefile"}
 
 SCRUB_PATTERNS = [
     (
         re.compile(r"https?://github\.com/LeonardoDiCaterina/MalthusJAX", re.I),
         "https://anonymous.example.org/malthusjax",
+    ),
+    (
+        re.compile(r"https?://malthusjax\.readthedocs\.io[^\s\"']*", re.I),
+        "https://anonymous.example.org/malthusjax/docs",
     ),
     (re.compile(r"Leonardo\s*Di\s*Caterina", re.I), "Anonymous Author"),
     (re.compile(r"LeonardoDiCaterina", re.I), "anonymous_author"),
@@ -125,7 +130,7 @@ def export_bundle(repo_root: Path, out_dir: Path, venue: str = "Double-Blind Rev
             continue
         dst = out_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if src.suffix.lower() in TEXT_EXTS:
+        if src.suffix.lower() in TEXT_EXTS or src.name in TEXT_FILENAMES:
             text = src.read_text(encoding="utf-8", errors="replace")
             for pat, repl in SCRUB_PATTERNS:
                 text = pat.sub(repl, text)
