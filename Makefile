@@ -270,9 +270,19 @@ test-vram:
 	@echo "--- Running VRAM Stress & Leak Verification ---"
 	python scripts/test_vram.py
 
+MAINTAINED_EXAMPLES := \
+	examples/corridor_sensors \
+	examples/permutation_routes \
+	examples/operators_basic_demo.py \
+	examples/binary_genome_test_string.py \
+	examples/showcase/05_multiobjective_nsga2.py \
+	examples/showcase_framework_dissection.py \
+	examples/showcase_universal_composition.py
+
 lint:
 	@echo "--- Checking code quality with Ruff ---"
 	ruff check .
+	ruff check $(MAINTAINED_EXAMPLES)
 
 format:
 	@echo "--- Formatting code with Ruff ---"

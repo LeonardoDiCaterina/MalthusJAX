@@ -43,13 +43,14 @@ def main() -> None:
     config = RealGenomeConfig(shape=(genome_dim,), bounds=bounds)
     pop = RealPopulation.init_random(k_init, config, size=pop_size)
 
-    # Assign synthetic fitness scores (e.g. negative distance to origin)
-    fitness_scores = -jnp.sum(pop.genes.values ** 2, axis=-1)
+    # Assign synthetic fitness scores (Sphere / squared distance to origin; lower is better)
+    fitness_scores = jnp.sum(pop.genes.values**2, axis=-1)
     pop = pop.replace(fitness=fitness_scores)
 
+    best_idx = int(jnp.argmin(fitness_scores))
     print(f"\n[1] Initialized RealPopulation: size={pop_size}, dim={genome_dim}")
-    print(f"    Fitness range: [{fitness_scores.min():.3f}, {fitness_scores.max():.3f}]")
-    print(f"    Best individual index: {int(jnp.argmax(fitness_scores))}")
+    print(f"    Fitness range (minimization): [{fitness_scores.min():.3f}, {fitness_scores.max():.3f}]")
+    print(f"    Best individual index: {best_idx} (fitness={float(fitness_scores[best_idx]):.3f})")
 
     # -------------------------------------------------------------------------
     # 2. Level 2 Selection: TournamentSelection
@@ -69,6 +70,9 @@ def main() -> None:
 
     # Execute selection
     parent_idx, elite_idx = selection(sel_keys, pop, config=config)
+    assert int(elite_idx[0]) == best_idx, (
+        f"Expected elite {best_idx} (lowest fitness), got {int(elite_idx[0])}"
+    )
     print("\n[2] Tournament Selection:")
     print(f"    Selected parent indices: {parent_idx}")
     print(f"    Preserved elite index:   {elite_idx}")
@@ -81,7 +85,7 @@ def main() -> None:
     # Demonstrate single pair recombination
     p1 = pop.genes[parent_idx[0]]
     p2 = pop.genes[parent_idx[1]]
-    k_cross_pair, k_cross_batch = jr.split(k_cross)
+    k_cross_pair, _ = jr.split(k_cross)
 
     child_genome = crossover.cross_single_pair(k_cross_pair, p1, p2, config=config)
     print("\n[3] Uniform Crossover:")

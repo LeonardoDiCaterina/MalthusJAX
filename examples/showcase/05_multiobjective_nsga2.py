@@ -16,13 +16,16 @@ import time
 import chex
 import jax
 import jax.numpy as jnp
+import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 from flax import struct
 
 from malthusjax.core.fitness.base import BaseEvaluatorConfig
 from malthusjax.core.fitness.mo.evaluator import BaseMOEvaluator
 from malthusjax.core.genome.real_genome import RealGenomeConfig
 from malthusjax.engine.mo.mo_engine import MOEngine, MOEngineParams
+from malthusjax.operators.emitters.genetic import GeneticMutationEmitter
 from malthusjax.operators.mutation.real import PolynomialMutation
 
 
@@ -38,17 +41,17 @@ class ZDT1Evaluator(BaseMOEvaluator):
         return cls(config=config, data=None)
 
     def evaluate(self, genome) -> chex.Array:
-        # Extract values and clip to valid domain
+        # Extract values and clip to valid domain [0, 1]
         X = getattr(genome, "values", genome)
-        X = jnp.clip(X, 1e-6, 1.0)
+        X = jnp.clip(X, 0.0, 1.0)
 
-        # ZDT1 equations
+        # ZDT1 equations (bi-objective minimization)
         f1 = X[0]
         g = 1.0 + 9.0 * jnp.sum(X[1:]) / (self.config.num_dims - 1)
-        f2 = g * (1.0 - jnp.sqrt(f1 / g))
+        f2 = g * (1.0 - jnp.sqrt(jnp.maximum(f1 / g, 0.0)))
 
-        # MalthusJAX maximizes fitness natively, so we negate minimization objectives
-        return jnp.stack([-f1, -f2], axis=-1)
+        # MalthusJAX minimizes natively when config.maximize=False (the default)
+        return jnp.stack([f1, f2], axis=-1)
 
 
 # %% [markdown]
@@ -59,7 +62,7 @@ class ZDT1Evaluator(BaseMOEvaluator):
 # %%
 dim = 30
 pop_size = 100
-generations = 200
+generations = 500
 
 # 1. Genome & Engine Parameters
 genome_config = RealGenomeConfig(shape=(dim,), bounds=(0.0, 1.0))
@@ -70,8 +73,6 @@ evaluator = ZDT1Evaluator.create(ZDT1Config(num_dims=dim))
 
 # 3. Operators & Emitters
 mutation = PolynomialMutation(mutation_rate=1.0 / dim, eta=20.0, clip=True)
-
-from malthusjax.operators.emitters.genetic import GeneticMutationEmitter
 
 emitter = GeneticMutationEmitter(
     mutation=mutation, genome_config=genome_config, _batch_size=pop_size
@@ -115,36 +116,75 @@ final_state.generation.block_until_ready()
 print(f"Evolution took {time.time() - start_t:.2f}s")
 
 # %% [markdown]
-# ## 4. Visualizing the Pareto Front
+# ## 4. Quantifying Convergence & Visualizing the Pareto Front
 #
-# Let's plot the final population's fitness. Since we inverted the fitnesses to maximize them internally, we revert them here to plot the minimization front.
+# Because `ZDT1Config.maximize` is `False`, the evolved objective values are already in native minimization coordinates $(f_1, f_2)$. We verify convergence quantitatively against the analytical ZDT1 front $f_2^*(f_1) = 1 - \sqrt{f_1}$ using Inverted Generational Distance (IGD) and 2D hypervolume.
 
 # %%
-fitness = final_state.population.fitness
-
-# Invert back to minimization for plotting
-f1 = -fitness[:, 0]
-f2 = -fitness[:, 1]
+fitness = np.asarray(final_state.population.fitness)
+f1 = fitness[:, 0]
+f2 = fitness[:, 1]
 
 # Filter out non-dominated individuals (rank 0)
-is_pareto = final_state.population.pareto_rank == 0
+is_pareto = np.asarray(final_state.population.pareto_rank == 0)
 pareto_f1 = f1[is_pareto]
 pareto_f2 = f2[is_pareto]
+pareto_pts = np.column_stack([pareto_f1, pareto_f2])
+
+# Analytical ZDT1 reference front: f2 = 1 - sqrt(f1), f1 in [0, 1]
+ref_f1 = np.linspace(0.0, 1.0, 500)
+ref_f2 = 1.0 - np.sqrt(ref_f1)
+ref_pts = np.column_stack([ref_f1, ref_f2])
+
+# Inverted Generational Distance (lower is better; 0.0 is exact front)
+dists = np.linalg.norm(ref_pts[:, None, :] - pareto_pts[None, :, :], axis=-1)
+igd = float(np.mean(np.min(dists, axis=1)))
+
+
+def hypervolume_2d_min(points: np.ndarray, ref_point: tuple[float, float]) -> float:
+    """Exact 2D hypervolume for minimization relative to ``ref_point``."""
+    r1, r2 = ref_point
+    valid = points[(points[:, 0] < r1) & (points[:, 1] < r2)]
+    if len(valid) == 0:
+        return 0.0
+    order = np.argsort(valid[:, 0])
+    sorted_pts = valid[order]
+    hv = 0.0
+    current_y = r2
+    for x, y in sorted_pts:
+        if y < current_y:
+            hv += (r1 - x) * (current_y - y)
+            current_y = y
+    return float(hv)
+
+
+ref_point = (1.1, 1.1)
+hv = hypervolume_2d_min(pareto_pts, ref_point)
+exact_hv = ref_point[0] * ref_point[1] - 1.0 / 3.0  # 1.21 - 1/3 ≈ 0.8767
+
+print(f"Rank-0 Pareto solutions: {len(pareto_pts)}/{pop_size}")
+print(f"IGD vs analytical ZDT1 front: {igd:.4f}")
+print(f"Hypervolume @ {ref_point}: {hv:.4f} (analytical optimum: {exact_hv:.4f})")
+
+assert len(pareto_pts) > 0, "Expected non-empty rank-0 Pareto front"
+assert igd < 0.05, f"ZDT1 front failed to converge: IGD={igd:.4f}"
+assert hv > 0.80, f"ZDT1 hypervolume too low: HV={hv:.4f} (exact={exact_hv:.4f})"
 
 plt.figure(figsize=(10, 6))
-# Plot all individuals
+plt.plot(ref_f1, ref_f2, "k--", linewidth=1.5, label=r"Analytical ZDT1 Front ($1 - \sqrt{f_1}$)")
 plt.scatter(f1, f2, color="lightgray", edgecolors="k", alpha=0.5, label="Dominated")
-# Highlight the Pareto front
 plt.scatter(
     pareto_f1, pareto_f2, color="red", edgecolors="k", alpha=0.9, label="Pareto Front (Rank 0)"
 )
 
-plt.title("NSGA-II on ZDT1 (Native MalthusJAX)")
+plt.title(f"NSGA-II on ZDT1 (Native MalthusJAX) — IGD={igd:.4f}, HV={hv:.4f}")
 plt.xlabel("Objective 1 (f1)")
 plt.ylabel("Objective 2 (f2)")
 plt.legend()
 plt.grid(True, linestyle="--", alpha=0.7)
-plt.show()
+if matplotlib.get_backend().lower() != "agg":
+    plt.show()
+plt.close()
 
 # %% [markdown]
 # **Notice how beautifully the Red points map out the exact optimal Pareto front for ZDT1**, perfectly balancing both objectives natively on hardware!

@@ -1,0 +1,53 @@
+name: Maintained Examples & Lint Gates
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'docs/source/quickstart.md'
+      - 'tests/test_maintained_examples.py'
+      - '.github/workflows/maintained-examples.yml'
+  workflow_dispatch:
+
+jobs:
+  maintained-examples:
+    name: Lint & Execute Maintained Examples (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,examples,stats,evosax,qdax]"
+
+      - name: Lint maintained examples with Ruff
+        run: |
+          ruff check \
+            examples/corridor_sensors \
+            examples/permutation_routes \
+            examples/operators_basic_demo.py \
+            examples/binary_genome_test_string.py \
+            examples/showcase/05_multiobjective_nsga2.py \
+            examples/showcase_framework_dissection.py \
+            examples/showcase_universal_composition.py \
+            tests/test_maintained_examples.py
+
+      - name: Execute maintained examples & quickstart smoke tests
+        env:
+          JAX_PLATFORMS: cpu
+          MPLBACKEND: Agg
+        run: |
+          pytest --no-cov -v tests/test_maintained_examples.py
