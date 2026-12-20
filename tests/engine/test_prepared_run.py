@@ -180,3 +180,20 @@ def test_explicit_named_sharding_is_prepared_without_measured_trace():
     final, _, _ = engine.run(state, prepared_run=prepared, time_it=True)
     assert events == []
     assert int(final.generation) == 2
+
+
+def test_island_engine_adapter_prepare_matches_run_once(genetic_engine):
+    from malthusjax.engine.island_model.adapter import IslandEngineAdapter
+    from malthusjax.engine.island_model.topologies import RingTopologyIsland
+
+    model = RingTopologyIsland(
+        engine=genetic_engine, num_islands=2, migration_interval=2, num_migrants=1
+    )
+    adapter = IslandEngineAdapter(island_model=model, generations=4, maximize=False)
+    key = jax.random.PRNGKey(7)
+    pr = adapter.prepare(key)
+    raw = pr.executable(*pr.init_args(key))
+    summary = pr.summarize(raw)
+    ref = adapter.run_once(key)
+    np.testing.assert_allclose(summary["best_fitness"], ref["summary"]["best_fitness"])
+    assert raw[1].best_fitness.shape == (4, 2)

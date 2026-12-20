@@ -17,7 +17,7 @@ from malthusjax.core.timing import TimingCapture, block_until_ready
 from malthusjax.engine.island_model.base import BaseIslandModel
 
 if TYPE_CHECKING:
-    from malthusjax.composer.engine_protocol import EngineOutputOptions
+    from malthusjax.composer.engine_protocol import EngineOutputOptions, PreparedRun, RunSummary
 
 logger = get_logger("engine.island_model.adapter")
 
@@ -129,6 +129,47 @@ class IslandEngineAdapter:
 
     def run_with_options(self, key: chex.Array, options: EngineOutputOptions) -> Dict[str, Any]:
         return self._run(key, options)
+
+    def _summarize_raw(
+        self, raw_output: Tuple[IslandEvolutionState, Any, Any], *, collect_history: bool = True
+    ) -> RunSummary:
+        del collect_history
+        final_state, _, _ = raw_output
+        sign = -1.0 if self.maximize else 1.0
+        best_fit = float(final_state.best_fitness)
+        return {
+            "best_fitness": sign * best_fit,
+            "final_generation": self.generations,
+            "total_evaluations": int(self.generations * final_state.population.fitness.size),
+        }
+
+    def prepare(
+        self,
+        key: chex.Array,
+        *,
+        initial_population: Any = None,
+        centroids: Any = None,
+        options: Optional[EngineOutputOptions] = None,
+    ) -> PreparedRun:
+        """Initialize island state and AOT-compile the scan+migration loop."""
+        from malthusjax.composer.engine_protocol import EngineOutputOptions, PreparedRun
+
+        opts = options if options is not None else EngineOutputOptions()
+        state0 = self.init_state(key)
+        block_until_ready(state0, effects=True)
+        t0 = time.perf_counter()
+        jitted = jax.jit(partial(self.run, return_history=opts.collect_history))
+        compiled = jitted.lower(state0).compile()
+        compile_sec = time.perf_counter() - t0
+        return PreparedRun(
+            executable=compiled,
+            args=(state0,),
+            compile_seconds=compile_sec,
+            _init_args_fn=lambda k, _pop, _cent: (self.init_state(k),),
+            _summarize_fn=lambda out: self._summarize_raw(
+                out, collect_history=opts.collect_history
+            ),
+        )
 
     def _run(
         self,

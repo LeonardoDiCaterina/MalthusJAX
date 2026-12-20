@@ -52,6 +52,16 @@ _field: Any = struct.field  # Helper alias for typed dataclass fields
 # to re-enable jax.named_call labels for profiling / HLO inspection.
 # ---------------------------------------------------------------------------
 _TRACING_ENABLED: bool = False
+_NAMED_SCOPES_ENABLED: bool = True
+
+
+def _phase_scope(name: str) -> Any:
+    """Return a zero-barrier ``jax.named_scope`` context when scope tagging is enabled."""
+    if _NAMED_SCOPES_ENABLED:
+        return jax.named_scope(name)
+    from contextlib import nullcontext
+
+    return nullcontext()
 
 
 def enable_tracing() -> None:
@@ -330,14 +340,15 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
         right slices for selection, crossover, mutation and the next-generation
         key, returning them as a quadruple of key arrays.
         """
-        rmap = state.resource_map
-        all_keys = rmap.get_keys(state.rng_key)
+        with _phase_scope("mjax/entropy"):
+            rmap = state.resource_map
+            all_keys = rmap.get_keys(state.rng_key)
 
-        k_sel_slice = all_keys[rmap.get_key_slice("selection")]
-        k_cross = all_keys[rmap.get_key_slice("crossover")]
-        k_mut = all_keys[rmap.get_key_slice("mutation")]
-        k_eval = all_keys[rmap.get_key_slice("evaluation")][0]
-        k_next = all_keys[rmap.get_key_slice("next_key")][0]
+            k_sel_slice = all_keys[rmap.get_key_slice("selection")]
+            k_cross = all_keys[rmap.get_key_slice("crossover")]
+            k_mut = all_keys[rmap.get_key_slice("mutation")]
+            k_eval = all_keys[rmap.get_key_slice("evaluation")][0]
+            k_next = all_keys[rmap.get_key_slice("next_key")][0]
 
         return k_sel_slice, k_cross, k_mut, k_eval, k_next
 
@@ -355,14 +366,15 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
         and elite indices in one pass. The method then optionally slices the
         current population to extract elite genomes for preservation.
         """
-        # Default single-call selection
-        parent_idx, elite_idx = operators.selection(key_selection, population.fitness)
+        with _phase_scope("mjax/selection"):
+            # Default single-call selection
+            parent_idx, elite_idx = operators.selection(key_selection, population.fitness)
 
-        # Extract elites genes for preservation
-        if params.elitism > 0:
-            elites_genes = jax.tree_util.tree_map(lambda x: x[elite_idx], population.genes)
-        else:
-            elites_genes = jax.tree_util.tree_map(lambda x: x[:0], population.genes)
+            # Extract elites genes for preservation
+            if params.elitism > 0:
+                elites_genes = jax.tree_util.tree_map(lambda x: x[elite_idx], population.genes)
+            else:
+                elites_genes = jax.tree_util.tree_map(lambda x: x[:0], population.genes)
 
         # Parity path: allow forwarding of presplit selection keys when
         # requested by the caller (e.g., replay harnesses that captured the
@@ -479,15 +491,16 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
                             f"{expected_cross_keys} or {num_subkeys} "
                             f"(num_pairs={num_pairs})"
                         )
-        p1_genes = jax.tree_util.tree_map(lambda x: x[p1_idx], population.genes)
-        p2_genes = jax.tree_util.tree_map(lambda x: x[p2_idx], population.genes)
-        dummy_fitness = jnp.zeros(num_pairs)
-        p1_pop = population.spawn_offspring(p1_genes, fitness=dummy_fitness)
-        p2_pop = population.spawn_offspring(p2_genes, fitness=dummy_fitness)
+        with _phase_scope("mjax/crossover"):
+            p1_genes = jax.tree_util.tree_map(lambda x: x[p1_idx], population.genes)
+            p2_genes = jax.tree_util.tree_map(lambda x: x[p2_idx], population.genes)
+            dummy_fitness = jnp.zeros(num_pairs)
+            p1_pop = population.spawn_offspring(p1_genes, fitness=dummy_fitness)
+            p2_pop = population.spawn_offspring(p2_genes, fitness=dummy_fitness)
 
-        offspring_pop = operators.crossover(
-            keys_to_pass, p1_pop, p2_pop, self.genome_config, generation=generation
-        )
+            offspring_pop = operators.crossover(
+                keys_to_pass, p1_pop, p2_pop, self.genome_config, generation=generation
+            )
         produced_offspring = jax.tree_util.tree_leaves(offspring_pop.genes)[0].shape[0]
         if produced_offspring != rmap.crossover.output_count:
             raise ValueError(
@@ -523,9 +536,10 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
                             f"{expected_mut_keys} or {total_offspring} "
                         )
 
-        final_pop = operators.mutation(
-            mut_keys_to_pass, offspring_pop, self.genome_config, generation=generation
-        )
+        with _phase_scope("mjax/mutation"):
+            final_pop = operators.mutation(
+                mut_keys_to_pass, offspring_pop, self.genome_config, generation=generation
+            )
 
         return final_pop
 
@@ -579,7 +593,8 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
 
         Executes the problem-specific fitness function over the new batch of genomes.
         """
-        evaluated_pop = dispatch_evaluate_population(self.evaluator, new_population, k_eval)
+        with _phase_scope("mjax/evaluation"):
+            evaluated_pop = dispatch_evaluate_population(self.evaluator, new_population, k_eval)
         return evaluated_pop
 
     @traceable("GeneticEngine_Step")
@@ -613,7 +628,8 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
             state.resource_map,
             generation=state.generation,
         )
-        next_genes = self._merge(elites, mutants.genes, state)
+        with _phase_scope("mjax/survivor_update"):
+            next_genes = self._merge(elites, mutants.genes, state)
 
         new_pop_unrated = replace(state.population, genes=next_genes)
         new_pop = self._evaluate_phase(new_pop_unrated, k_eval)
@@ -626,49 +642,50 @@ class GeneticEngine(AbstractEngine[BaseGenome, BasePopulation[Any]]):
         # Evaluators now use minimization convention (lower=better), so the
         # engine uses jnp.min / jnp.minimum / jnp.argmin uniformly.
         # ------------------------------------------------------------------
-        gen_best_fitness = jnp.min(new_pop.fitness)
+        with _phase_scope("mjax/survivor_update"):
+            gen_best_fitness = jnp.min(new_pop.fitness)
 
-        if params.track_best == TrackBest.NONE:
-            """No tracking: pass through unchanged, report per-gen best"""
-            new_best_fitness = state.best_fitness
-            new_best_genome = state.best_genome
-            metric_best = gen_best_fitness  # per-gen, NOT monotonic
-        elif params.track_best == TrackBest.LIGHT:
-            """Running min only — no genome in carry """
-            new_best_fitness = jnp.minimum(gen_best_fitness, state.best_fitness)
-            new_best_genome = state.best_genome
-            metric_best = new_best_fitness  # monotonic
-        else:
-            """Full tracking: argmin + Gather + element-wise jnp.where """
-            is_new = gen_best_fitness < state.best_fitness
-            best_idx = jnp.argmin(new_pop.fitness)
-            new_best_fitness = jnp.where(is_new, gen_best_fitness, state.best_fitness)
-            best_candidate = jax.tree_util.tree_map(lambda x: x[best_idx], new_pop.genes)
-            new_best_genome = jax.tree_util.tree_map(
-                lambda n, o: jnp.where(is_new, n, o),
-                best_candidate,
-                state.best_genome,
+            if params.track_best == TrackBest.NONE:
+                """No tracking: pass through unchanged, report per-gen best"""
+                new_best_fitness = state.best_fitness
+                new_best_genome = state.best_genome
+                metric_best = gen_best_fitness  # per-gen, NOT monotonic
+            elif params.track_best == TrackBest.LIGHT:
+                """Running min only — no genome in carry """
+                new_best_fitness = jnp.minimum(gen_best_fitness, state.best_fitness)
+                new_best_genome = state.best_genome
+                metric_best = new_best_fitness  # monotonic
+            else:
+                """Full tracking: argmin + Gather + element-wise jnp.where """
+                is_new = gen_best_fitness < state.best_fitness
+                best_idx = jnp.argmin(new_pop.fitness)
+                new_best_fitness = jnp.where(is_new, gen_best_fitness, state.best_fitness)
+                best_candidate = jax.tree_util.tree_map(lambda x: x[best_idx], new_pop.genes)
+                new_best_genome = jax.tree_util.tree_map(
+                    lambda n, o: jnp.where(is_new, n, o),
+                    best_candidate,
+                    state.best_genome,
+                )
+                metric_best = new_best_fitness  # monotonic
+
+            final_state = replace(
+                state,
+                population=new_pop,
+                best_genome=new_best_genome,
+                best_fitness=new_best_fitness,
+                generation=state.generation + 1,
+                rng_key=k_next,
             )
-            metric_best = new_best_fitness  # monotonic
 
-        final_state = replace(
-            state,
-            population=new_pop,
-            best_genome=new_best_genome,
-            best_fitness=new_best_fitness,
-            generation=state.generation + 1,
-            rng_key=k_next,
-        )
-
-        if params.track_metrics == TrackMetrics.NONE:
-            mean_fitness = jnp.zeros((), dtype=jnp.float32)
-            std_fitness = jnp.zeros((), dtype=jnp.float32)
-        elif params.track_metrics == TrackMetrics.BASIC:
-            mean_fitness = jnp.mean(new_pop.fitness)
-            std_fitness = jnp.zeros((), dtype=jnp.float32)
-        else:
-            mean_fitness = jnp.mean(new_pop.fitness)
-            std_fitness = jnp.std(new_pop.fitness)
+            if params.track_metrics == TrackMetrics.NONE:
+                mean_fitness = jnp.zeros((), dtype=jnp.float32)
+                std_fitness = jnp.zeros((), dtype=jnp.float32)
+            elif params.track_metrics == TrackMetrics.BASIC:
+                mean_fitness = jnp.mean(new_pop.fitness)
+                std_fitness = jnp.zeros((), dtype=jnp.float32)
+            else:
+                mean_fitness = jnp.mean(new_pop.fitness)
+                std_fitness = jnp.std(new_pop.fitness)
 
         metrics = GeneticGenerationOutput(
             best_fitness=metric_best,
