@@ -22,7 +22,10 @@ from .engine_protocol import (
     Engine,
     EngineOutputOptions,
     OutputConfigurableEngine,
+    PreparableEngine,
+    PreparedRun,
     RunOutput,
+    RunSummary,
     StepMetrics,
 )
 from .evosax_adapter import EvosaxEngineAdapter, build_evosax_engine, list_strategies
@@ -50,6 +53,9 @@ __all__ = [
     "Engine",
     "EngineOutputOptions",
     "OutputConfigurableEngine",
+    "PreparableEngine",
+    "PreparedRun",
+    "RunSummary",
     "EngineFactory",
     "EngineRegistry",
     "RunOutput",

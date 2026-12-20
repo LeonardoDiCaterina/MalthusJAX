@@ -5,7 +5,11 @@ import numpy as np
 
 from malthusjax.composer.adapters.metrics import archive_metric_metadata
 from malthusjax.composer.design_exports import encoded_solution, selected_genotypes
-from malthusjax.composer.engine_protocol import EngineOutputOptions
+from malthusjax.composer.engine_protocol import (
+    EngineOutputOptions,
+    PreparedRun,
+    RunSummary,
+)
 from malthusjax.composer.initial_population import prepare_initial_population
 from malthusjax.core.timing import TimingCapture, block_until_ready
 
@@ -23,34 +27,22 @@ class MapElitesEngineAdapter:
         self.initial_population = initial_population
         self.centroids = centroids
 
-    def run_once(self, key):
-        return self.run_with_options(key, EngineOutputOptions())
-
-    def run_with_options(self, key, options: EngineOutputOptions):
+    def _init_state(self, key: Any, initial_population: Any = None, centroids: Any = None) -> Any:
+        """Initialize ``MapElitesEngine`` state matching ``run_with_options`` key flow."""
         import jax
 
-        t_warmup_start = time.perf_counter()
-        capture = TimingCapture()
-
-        # Check if we are running the exact QDAX replica for bit-parity
         is_qdax_replica = (
             getattr(self.engine, "engine_params", None)
             and getattr(self.engine.engine_params, "key_derivation", None) == "qdax_replica"
         )
 
         if is_qdax_replica:
-            # Match UniversalAdapterEngine.run_once exact key flow:
-            # key, key_init, key_eval = split(key, 3)
             _, k_init_qdax, _ = jax.random.split(key, 3)
-            # The QDAX adapter stores key_init directly as its randkey in state.
-            # But MapElitesEngine.init_state does k1, k2 = split(rng_key).
-            # We want rng_key inside the state to be EXACTLY k_init_qdax.
-            # We'll pass a dummy key and overwrite it after.
             k_init, k_run = jax.random.split(key)
         else:
             k_init, k_run = jax.random.split(key)
 
-        init_pop = self.initial_population
+        init_pop = initial_population if initial_population is not None else self.initial_population
         if init_pop is None:
             genome_config = getattr(self.engine.emitter, "genome_config", None)
             if genome_config is not None:
@@ -71,9 +63,6 @@ class MapElitesEngineAdapter:
                 except ImportError:
                     State = Any
                 tn_state = State(randkey=k_init, generation=jnp.float32(0))
-                # TensorNEAT initialize creates a single genome. We vmap it to create a population.
-                import jax
-
                 pop_keys = jax.random.split(k_init, self.pop_size)
                 nodes, conns = jax.vmap(self.engine.emitter.genome.initialize, in_axes=(None, 0))(
                     tn_state, pop_keys
@@ -94,7 +83,6 @@ class MapElitesEngineAdapter:
                 raise ValueError("Array initialization requires an emitter genome configuration")
             init_pop = prepare_initial_population(init_pop, genome_config, self.pop_size)
         elif isinstance(init_pop, tuple) and len(init_pop) == 2:
-            # Wrap the TensorNEAT tuple (nodes, conns) in a TensorNeatPopulation
             from malthusjax.core.genome.tensorneat_genome import (
                 TensorNeatGenome,
                 TensorNeatPopulation,
@@ -105,17 +93,85 @@ class MapElitesEngineAdapter:
                 genes=genes, fitness=jax.numpy.zeros(self.pop_size), config=None
             )
 
-        # Copy centroids to prevent "Buffer has been deleted or donated" error across seeds
-        centroids_copy = (
-            jax.numpy.array(self.centroids, copy=True) if self.centroids is not None else None
-        )
-
-        # We copy the population natively using the newly added `.copy()` to safely prevent JAX donation bugs across seeds
+        cent_src = centroids if centroids is not None else self.centroids
+        centroids_copy = jax.numpy.array(cent_src, copy=True) if cent_src is not None else None
         state = self.engine.init_state(k_run, init_pop.copy(), centroids_copy)
 
         if is_qdax_replica:
-            # Force the exact QDAX key into the state for generation 1
             state = state.replace(rng_key=k_init_qdax)
+
+        block_until_ready(state, effects=True)
+        return state
+
+    def _summarize_raw(self, output: Any, *, collect_history: bool = True) -> RunSummary:
+        """Extract normalized archive metrics from ``(final_state, scan_history)``."""
+        import jax
+
+        final_state, scan_history = output
+        sign = -1.0 if self.maximize else 1.0
+        track_metrics = self.engine.engine_params.track_metrics
+
+        qd_score = getattr(final_state, "qd_score", None)
+        if qd_score is None and hasattr(scan_history, "qd_score"):
+            qd_score = scan_history.qd_score[-1]
+
+        coverage = getattr(final_state, "coverage", None)
+        if coverage is None and hasattr(scan_history, "coverage"):
+            coverage = scan_history.coverage[-1]
+
+        best_fitness = final_state.best_fitness
+        if not collect_history and track_metrics:
+            from malthusjax.core.fitness.qd.metrics import archive_metrics
+
+            terminal = archive_metrics(final_state.repertoire.fitnesses)
+            best_fitness = -terminal["max_fitness"]
+            qd_score, coverage = terminal["qd_score"], terminal["coverage"]
+
+        summary: RunSummary = {
+            "best_fitness": float(best_fitness * sign),
+            "final_generation": int(final_state.generation),
+            "total_evaluations": int(final_state.generation * self.pop_size),
+        }
+        if track_metrics:
+            summary["qd_score"] = float(qd_score) if qd_score is not None else float("nan")
+            summary["coverage"] = float(coverage) if coverage is not None else float("nan")
+        fits = np.asarray(jax.device_get(final_state.repertoire.fitnesses))
+        summary["occupied_cells"] = int(np.sum(np.isfinite(fits)))
+        return summary
+
+    def prepare(
+        self,
+        key: Any,
+        *,
+        initial_population: Any = None,
+        centroids: Any = None,
+        options: EngineOutputOptions = EngineOutputOptions(),
+    ) -> PreparedRun:
+        """Initialize archive state and AOT-compile the scan loop for repeated execution."""
+        state0 = self._init_state(key, initial_population, centroids)
+        t0 = time.perf_counter()
+        prepared = self.engine.prepare_run(state0, return_history=options.collect_history)
+        compile_sec = time.perf_counter() - t0
+        return PreparedRun(
+            executable=prepared.executable,
+            args=(state0,),
+            compile_seconds=compile_sec,
+            _init_args_fn=lambda k, pop, cent: (self._init_state(k, pop, cent),),
+            _summarize_fn=lambda out: self._summarize_raw(
+                out, collect_history=options.collect_history
+            ),
+        )
+
+    def run_once(self, key):
+        return self.run_with_options(key, EngineOutputOptions())
+
+    def run_with_options(self, key, options: EngineOutputOptions):
+        import jax
+
+        t_warmup_start = time.perf_counter()
+        capture = TimingCapture()
+
+        state = self._init_state(key)
 
         capture.initialized(state, self.engine)
         prepared = self.engine.prepare_run(state, return_history=options.collect_history)

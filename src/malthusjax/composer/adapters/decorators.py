@@ -125,6 +125,9 @@ def adapter(
             def run_with_options(self, key, options):
                 return self.engine.run_with_options(key, options)
 
+            def prepare(self, key: Any, **kwargs: Any) -> Any:
+                return self.engine.prepare(key, **kwargs)
+
             def get_supported_metrics(self) -> list[Any]:
                 """Returns the catalog of all metrics supported by this engine."""
                 return self.engine.get_supported_metrics()

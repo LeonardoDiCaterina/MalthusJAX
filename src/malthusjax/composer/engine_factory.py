@@ -27,7 +27,12 @@ from ..core.random import resolve_prng_impl
 from ..core.timing import TimingCapture, block_until_ready
 from ..engine.genetic_fastengine import GeneticEngine, GeneticEngineParams
 from ..engine.schedules import TrackBest, TrackMetrics
-from .engine_protocol import EngineOutputOptions, population_fingerprint
+from .engine_protocol import (
+    EngineOutputOptions,
+    PreparedRun,
+    RunSummary,
+    population_fingerprint,
+)
 from .initial_population import prepare_initial_population
 
 logger = get_logger("composer.adapters")
@@ -70,6 +75,76 @@ class GeneticEngineAdapter:
     def __getattr__(self, name: str) -> Any:
         return getattr(self.genetic_engine, name)
 
+    def _init_state(self, key: chex.Array, initial_population: Any = None) -> Tuple[Any, float]:
+        """Initialize ``GeneticEngine`` state with optional initial-population override."""
+        state = self.genetic_engine.init_state(key)
+        state.best_fitness.block_until_ready()
+        initial_best = float(state.best_fitness)
+
+        init_pop = initial_population if initial_population is not None else self.initial_population
+        if init_pop is not None:
+            pop = prepare_initial_population(
+                init_pop,
+                self.genome_config,
+                self.genetic_engine.engine_params.pop_size,
+            )
+            from malthusjax.core.fitness.base import dispatch_evaluate_population
+
+            evaluated_pop = dispatch_evaluate_population(self.genetic_engine.evaluator, pop, key)
+            fitness = evaluated_pop.fitness
+            best_idx = int(jnp.argmin(fitness))
+            best_fitness = fitness[best_idx]
+            best_genome = evaluated_pop.genes[best_idx]
+            state = replace(
+                state,
+                population=replace(evaluated_pop, fitness=fitness),
+                best_genome=best_genome,
+                best_fitness=best_fitness,
+            )
+            initial_best = float(best_fitness)
+
+        block_until_ready(state, effects=True)
+        return state, initial_best
+
+    def _summarize_raw(self, output: Any) -> RunSummary:
+        """Extract sign-normalized terminal metrics from ``(final_state, scan_history)``."""
+        final_state, _ = output
+        sign = -1.0 if self.maximize else 1.0
+        params: Any = self.genetic_engine.engine_params
+        if params.track_best == TrackBest.NONE:
+            raw_best = jnp.min(final_state.population.fitness)
+        else:
+            raw_best = final_state.best_fitness
+        return {
+            "best_fitness": float(sign * raw_best),
+            "final_generation": int(final_state.generation),
+            "total_evaluations": int(final_state.generation * params.pop_size),
+        }
+
+    def prepare(
+        self,
+        key: chex.Array,
+        *,
+        initial_population: Any = None,
+        centroids: Any = None,
+        options: EngineOutputOptions = EngineOutputOptions(),
+    ) -> PreparedRun:
+        """Initialize state and AOT-compile the scan loop for repeated execution."""
+        del centroids
+        state0, _ = self._init_state(key, initial_population)
+        t0 = time.perf_counter()
+        prepared = self.genetic_engine.prepare_run(
+            state0, step_logging=self.step_logging, return_history=options.collect_history
+        )
+        compile_sec = time.perf_counter() - t0
+        return PreparedRun(
+            executable=prepared.executable,
+            args=(state0,),
+            compile_seconds=compile_sec,
+            _init_args_fn=lambda k, pop, _cent: (self._init_state(k, pop)[0],),
+            _summarize_fn=self._summarize_raw,
+        )
+
     def run_once(
         self, key: chex.Array, step_logging: Optional[StepLoggingConfig] = None
     ) -> Dict[str, Any]:
@@ -102,35 +177,7 @@ class GeneticEngineAdapter:
         # ---- Warmup phase: state init + JIT compilation ----
         t_warmup_start = time.perf_counter()
         capture = TimingCapture()
-        state = self.genetic_engine.init_state(key)
-        state.best_fitness.block_until_ready()
-        initial_best = float(state.best_fitness)
-
-        if self.initial_population is not None:
-            pop = prepare_initial_population(
-                self.initial_population,
-                self.genome_config,
-                self.genetic_engine.engine_params.pop_size,
-            )
-            from malthusjax.core.fitness.base import dispatch_evaluate_population
-
-            evaluated_pop = dispatch_evaluate_population(self.genetic_engine.evaluator, pop, key)
-
-            fitness = evaluated_pop.fitness
-            # Engine internals are minimization-based; evaluator-level maximize
-            # handling is already encoded in the fitness values.
-            best_idx = int(jnp.argmin(fitness))
-            best_fitness = fitness[best_idx]
-            best_genome = evaluated_pop.genes[best_idx]
-
-            state = replace(
-                state,
-                population=replace(evaluated_pop, fitness=fitness),
-                best_genome=best_genome,
-                best_fitness=best_fitness,
-            )
-            # Update initial_best if initial_population was provided
-            initial_best = float(best_fitness)
+        state, initial_best = self._init_state(key)
 
         initialization = {}
         fingerprint_seconds = None

@@ -8,7 +8,11 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from malthusjax.composer.engine_protocol import EngineOutputOptions
+from malthusjax.composer.engine_protocol import (
+    EngineOutputOptions,
+    PreparedRun,
+    RunSummary,
+)
 from malthusjax.core.genome.binary_genome import BinaryGenomeConfig
 from malthusjax.core.genome.categorical_genome import CategoricalGenomeConfig
 from malthusjax.core.genome.real_genome import RealGenomeConfig
@@ -36,6 +40,54 @@ class MOEngineAdapter:
         self.initial_population = initial_population
         self.history_metrics = history_metrics
 
+    def _init_state(self, key: chex.Array, initial_population: Any = None) -> Any:
+        """Initialize ``MOEngine`` state with optional initial-population override."""
+        init_pop = initial_population if initial_population is not None else self.initial_population
+        if init_pop is not None:
+            pop = prepare_initial_population(
+                init_pop, self.genome_config, self.mo_engine.engine_params.pop_size
+            )
+        else:
+            k_init, key = jax.random.split(key)
+            pop = self.genome_config.init_population(k_init, self.mo_engine.engine_params.pop_size)
+        state = self.mo_engine.init_state(key, pop)
+        block_until_ready(state, effects=True)
+        return state
+
+    def _summarize_raw(self, output: Any) -> RunSummary:
+        """Extract terminal multi-objective metrics from ``(final_state, scan_history)``."""
+        final_state, _ = output
+        return {
+            "best_fitness": float(final_state.best_fitness),
+            "final_generation": int(final_state.generation),
+            "num_pareto_optimal": int(jnp.sum(final_state.population.pareto_rank == 0)),
+            "total_evaluations": int(
+                final_state.generation * self.mo_engine.engine_params.pop_size
+            ),
+        }
+
+    def prepare(
+        self,
+        key: chex.Array,
+        *,
+        initial_population: Any = None,
+        centroids: Any = None,
+        options: EngineOutputOptions = EngineOutputOptions(),
+    ) -> PreparedRun:
+        """Initialize state and AOT-compile the NSGA-II scan loop for repeated execution."""
+        del centroids
+        state0 = self._init_state(key, initial_population)
+        t0 = time.perf_counter()
+        prepared = self.mo_engine.prepare_run(state0, return_history=options.collect_history)
+        compile_sec = time.perf_counter() - t0
+        return PreparedRun(
+            executable=prepared.executable,
+            args=(state0,),
+            compile_seconds=compile_sec,
+            _init_args_fn=lambda k, pop, _cent: (self._init_state(k, pop),),
+            _summarize_fn=self._summarize_raw,
+        )
+
     def run_once(self, key: chex.Array) -> Dict[str, Any]:
         return self.run_with_options(key, EngineOutputOptions())
 
@@ -43,16 +95,7 @@ class MOEngineAdapter:
         t_warmup_start = time.perf_counter()
         capture = TimingCapture()
 
-        # Determine population initialization
-        if self.initial_population is not None:
-            pop = prepare_initial_population(
-                self.initial_population, self.genome_config, self.mo_engine.engine_params.pop_size
-            )
-        else:
-            k_init, key = jax.random.split(key)
-            pop = self.genome_config.init_population(k_init, self.mo_engine.engine_params.pop_size)
-
-        state = self.mo_engine.init_state(key, pop)
+        state = self._init_state(key)
 
         capture.initialized(state, self.mo_engine)
         prepared = self.mo_engine.prepare_run(state, return_history=options.collect_history)

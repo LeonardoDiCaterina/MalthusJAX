@@ -15,6 +15,7 @@ from typing import Any, Callable, Dict, Optional, Sequence, Tuple
 import chex
 import jax
 import jax.numpy as jnp
+import numpy as np
 
 from malthusjax.core.fitness.base import BaseEvaluator
 from malthusjax.core.logger import (
@@ -25,7 +26,12 @@ from malthusjax.core.logger import (
 )
 from malthusjax.core.timing import TimingCapture, block_until_ready
 
-from ..engine_protocol import EngineOutputOptions, population_fingerprint
+from ..engine_protocol import (
+    EngineOutputOptions,
+    PreparedRun,
+    RunSummary,
+    population_fingerprint,
+)
 
 logger = get_logger("composer.adapters")
 
@@ -294,6 +300,82 @@ class UniversalAdapterEngine:
 
         return run_loop
 
+    def _init_inputs(
+        self,
+        key: chex.Array,
+        initial_population: Any = None,
+        centroids: Any = None,
+    ) -> Tuple[chex.Array, Any]:
+        """Build synchronized ``(loop_key, state_init)`` inputs for the scan loop."""
+        k_loop, k_init, _ = jax.random.split(key, 3)
+        pop = initial_population if initial_population is not None else self.initial_population
+        params = self.framework_params
+        if isinstance(params, dict) and (initial_population is not None or centroids is not None):
+            params = dict(params)
+            if initial_population is not None and "init_variables" in params:
+                params["init_variables"] = initial_population
+            if centroids is not None and "centroids" in params:
+                params["centroids"] = centroids
+        state_init = self.init_fn(self.framework_obj, k_init, params, pop)
+        block_until_ready((k_loop, state_init), effects=True)
+        return (k_loop, state_init)
+
+    def _summarize_raw(self, output: Any, *, collect_history: bool = True) -> RunSummary:
+        """Extract normalized terminal metrics from ``(final_state, scan_history)``."""
+        final_state, scan_history = output
+        terminal = (
+            {name: scan_history[name][-1] for name in scan_history}
+            if collect_history
+            else scan_history
+        )
+        if "best_fitness" not in terminal:
+            raise ValueError("Adapter did not report a terminal best_fitness")
+        report_best = float(terminal["best_fitness"])
+        if not math.isfinite(report_best):
+            raise ValueError("Adapter reported a nonfinite terminal best_fitness")
+        summary: RunSummary = {
+            "best_fitness": report_best,
+            "final_generation": self.num_generations,
+            "total_evaluations": self.num_generations * self.pop_size,
+        }
+        if "qd_score" in terminal:
+            summary["qd_score"] = float(terminal["qd_score"])
+        if "coverage" in terminal:
+            summary["coverage"] = float(terminal["coverage"])
+        if (
+            isinstance(final_state, tuple)
+            and len(final_state) > 0
+            and hasattr(final_state[0], "fitnesses")
+        ):
+            fits = np.asarray(jax.device_get(final_state[0].fitnesses))
+            summary["occupied_cells"] = int(np.sum(np.isfinite(fits)))
+        return summary
+
+    def prepare(
+        self,
+        key: chex.Array,
+        *,
+        initial_population: Any = None,
+        centroids: Any = None,
+        options: EngineOutputOptions = EngineOutputOptions(),
+    ) -> PreparedRun:
+        """Initialize state and AOT-compile the scan loop for repeated execution."""
+        if self.use_python_loop:
+            raise ValueError("Python-loop adapters cannot be AOT-compiled via prepare()")
+        args0 = self._init_inputs(key, initial_population, centroids)
+        t0 = time.perf_counter()
+        compiled = self._build_jit_loop(options.collect_history).lower(*args0).compile()
+        compile_sec = time.perf_counter() - t0
+        return PreparedRun(
+            executable=compiled,
+            args=args0,
+            compile_seconds=compile_sec,
+            _init_args_fn=lambda k, pop, cent: self._init_inputs(k, pop, cent),
+            _summarize_fn=lambda out: self._summarize_raw(
+                out, collect_history=options.collect_history
+            ),
+        )
+
     def run_once(
         self, key: chex.Array, unroll_factor: int = 1, compile: bool = True
     ) -> Dict[str, Any]:
@@ -314,13 +396,7 @@ class UniversalAdapterEngine:
         t_warmup_start = time.perf_counter()
         capture = TimingCapture()
 
-        key, key_init, key_eval = jax.random.split(key, 3)
-
-        # Initialize framework state
-        state_init = self.init_fn(
-            self.framework_obj, key_init, self.framework_params, self.initial_population
-        )
-        block_until_ready((key, state_init), effects=True)
+        key, state_init = self._init_inputs(key)
 
         population_extractor = getattr(self, "population_extractor", None)
         initialization = {}
