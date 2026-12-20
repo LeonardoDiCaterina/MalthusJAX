@@ -41,13 +41,14 @@ class RouletteSelection(BaseSelection[P, C]):
         Default: 1.0 (balanced fitness-proportional selection).
 
     use_gumbel_trick : bool, optional
-        If True (default), uses the Gumbel-Max trick for fast parallel sampling
-        when ``num_selections == population_size``. Otherwise uses categorical sampling.
-        Default: True (faster for full replacement).
+        If True (default), uses the Gumbel-Max trick for parallel categorical
+        sampling without CDF binary search. Otherwise uses ``jax.random.choice``.
+        Default: True.
 
     chunk_size : int, optional
-        When using Gumbel-Max with populations larger than this, splits into chunks
-        to control memory usage. Default: 1024.
+        When using Gumbel-Max with ``num_selections > chunk_size`` (and
+        ``chunk_size > 0``), splits selections into chunks to bound peak memory.
+        Set ``chunk_size <= 0`` to disable chunking. Default: 1024.
 
     num_selections : int
         Number of individuals to select. Set by the engine.
@@ -105,9 +106,9 @@ class RouletteSelection(BaseSelection[P, C]):
 
         In minimization convention (lower=better), fitness values are negated to create
         a proper probability distribution where lower original fitness gets higher selection probability.
-        When ``num_selections == pop_size`` and the Gumbel trick is enabled,
-        a parallel variant computes all samples in one shot; otherwise a
-        categorical draw is performed.
+        When ``use_gumbel_trick`` is enabled, a parallel Gumbel-Max draw computes all
+        ``num_selections`` samples (optionally chunked along ``num_selections`` when
+        ``chunk_size > 0``); otherwise a CDF-based categorical draw is performed.
         """
         if self.typed_keys:
             rng = keys if keys.ndim == 0 else keys[0]
@@ -116,26 +117,34 @@ class RouletteSelection(BaseSelection[P, C]):
         pop_size = fitness.shape[0]
         # Negate fitness for minimization: lower values become higher (better)
         logits = -fitness / self.temperature
-        if self.use_gumbel_trick and self.num_selections == pop_size:
-            if pop_size <= self.chunk_size:
-                uniform_noise = jax.random.uniform(rng, shape=(self.num_selections, pop_size))
+        if self.use_gumbel_trick:
+            if self.chunk_size <= 0 or self.num_selections <= self.chunk_size:
+                uniform_noise = jnp.clip(
+                    jax.random.uniform(rng, shape=(self.num_selections, pop_size)),
+                    1e-7,
+                    1.0 - 1e-7,
+                )
                 gumbel_noise = -jnp.log(-jnp.log(uniform_noise))
                 return jnp.argmax(logits + gumbel_noise, axis=1)
-            else:
-                num_chunks = (self.num_selections + self.chunk_size - 1) // self.chunk_size
 
-                def _chunk_body(carry: chex.Array, _: Any) -> tuple[chex.Array, chex.Array]:
-                    key = carry
-                    key, subkey = jax.random.split(key)
-                    uniform = jax.random.uniform(subkey, shape=(self.chunk_size, pop_size))
-                    gumbel = -jnp.log(-jnp.log(uniform))
-                    indices = jnp.argmax(logits + gumbel, axis=1)
-                    return key, indices
+            num_chunks = (self.num_selections + self.chunk_size - 1) // self.chunk_size
 
-                _, all_indices = jax.lax.scan(_chunk_body, rng, None, length=num_chunks)
-                return all_indices.reshape(-1)[: self.num_selections]
-        else:
-            probs = jax.nn.softmax(logits)
-            return jax.random.choice(
-                rng, a=pop_size, shape=(self.num_selections,), p=probs, replace=True
-            )
+            def _chunk_body(carry: chex.Array, _: Any) -> tuple[chex.Array, chex.Array]:
+                key = carry
+                key, subkey = jax.random.split(key)
+                uniform = jnp.clip(
+                    jax.random.uniform(subkey, shape=(self.chunk_size, pop_size)),
+                    1e-7,
+                    1.0 - 1e-7,
+                )
+                gumbel = -jnp.log(-jnp.log(uniform))
+                indices = jnp.argmax(logits + gumbel, axis=1)
+                return key, indices
+
+            _, all_indices = jax.lax.scan(_chunk_body, rng, None, length=num_chunks)
+            return all_indices.reshape(-1)[: self.num_selections]
+
+        probs = jax.nn.softmax(logits)
+        return jax.random.choice(
+            rng, a=pop_size, shape=(self.num_selections,), p=probs, replace=True
+        )

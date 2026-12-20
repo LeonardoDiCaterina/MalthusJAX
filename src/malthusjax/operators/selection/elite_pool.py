@@ -190,17 +190,17 @@ class ElitePoolSelection(BaseSelection[P, C]):
             pool = sorted_top_k[:pool_k]
             elite_idx = sorted_top_k[: self.n_elites]
 
-        parent_idx = jax.random.choice(
-            rng,
-            pool,
-            shape=(self.num_selections,),
-            replace=True,
-        )
         if getattr(self, "sampling_method", "choice") == "randint":
-            # sample indices into `pool` then index
             sel_idx = jax.random.randint(
                 rng, shape=(self.num_selections,), minval=0, maxval=pool.shape[0]
             )
             parent_idx = pool[sel_idx]
+        else:
+            parent_idx = jax.random.choice(
+                rng,
+                pool,
+                shape=(self.num_selections,),
+                replace=True,
+            )
 
         return parent_idx, elite_idx

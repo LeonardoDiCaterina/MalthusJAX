@@ -344,10 +344,26 @@ def test_bitflip_with_params(catalog: OperatorCatalog) -> None:
 
 
 def test_elite_pool_with_params(catalog: OperatorCatalog) -> None:
-    op = catalog.get("elite_pool:num_selections=10,elite_k=5")
+    op = catalog.get("elite_pool:num_selections=10,elite_k=5,sampling_method=randint")
     assert isinstance(op, ElitePoolSelection)
     assert op.num_selections == 10
     assert op.elite_k == 5
+    assert op.sampling_method == "randint"
+
+
+def test_roulette_declarative_string_specs(catalog: OperatorCatalog) -> None:
+    op_cdf = catalog.get("roulette:num_selections=32,use_gumbel_trick=false,temperature=1.0")
+    assert isinstance(op_cdf, RouletteSelection)
+    assert op_cdf.use_gumbel_trick is False
+    assert op_cdf.temperature == pytest.approx(1.0)
+
+    op_gumbel = catalog.get(
+        "roulette:num_selections=32,use_gumbel_trick=true,chunk_size=0,temperature=1.0"
+    )
+    assert isinstance(op_gumbel, RouletteSelection)
+    assert op_gumbel.use_gumbel_trick is True
+    assert op_gumbel.chunk_size == 0
+    assert op_gumbel.temperature == pytest.approx(1.0)
 
 
 def test_tournament_defaults(catalog: OperatorCatalog) -> None:

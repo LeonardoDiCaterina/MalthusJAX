@@ -85,3 +85,16 @@ class TestElitePoolSelection:
         reconfigured = sel.set_n_elites(3)
         assert reconfigured.n_elites == 3
         assert isinstance(reconfigured, ElitePoolSelection)
+
+    def test_randint_call_avoids_cdf_binary_search(self, setup_elite_pop):
+        """Fused __call__ with sampling_method='randint' selects top-k without CDF search."""
+        pop, key = setup_elite_pop
+        sel = ElitePoolSelection(num_selections=20, elite_k=3, sampling_method="randint")
+        compiled = jax.jit(lambda k, p: sel(k, p)).lower(key, pop).compile()
+        hlo = compiled.as_text()
+        assert "searchsorted" not in hlo
+
+        parent_idx, elite_idx = compiled(key, pop)
+        assert parent_idx.shape == (20,)
+        assert elite_idx.shape == (0,)
+        assert jnp.all(jnp.isin(jnp.unique(parent_idx), jnp.array([0, 1, 2])))

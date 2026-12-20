@@ -1,3 +1,4 @@
+import jax
 import jax.numpy as jnp
 import jax.random as jr
 import pytest
@@ -71,3 +72,44 @@ class TestRouletteSelection:
         """Tests that the operator can be reconfigured for large populations."""
         sel = RouletteSelection(num_selections=10000, use_gumbel_trick=False)
         assert sel.use_gumbel_trick is False
+
+    def test_gumbel_triggers_when_num_selections_is_2p_and_matches_cdf(self):
+        """Gumbel-Max must run at num_selections=2*P with 0 searchsorted HLO loops."""
+        fitness = jnp.array([0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+        pop_size = fitness.shape[0]
+        num_sel = 2 * pop_size
+        key = jr.PRNGKey(7)
+
+        sel_gumbel = RouletteSelection(
+            num_selections=num_sel, temperature=1.0, use_gumbel_trick=True, chunk_size=0
+        )
+        sel_cdf = RouletteSelection(num_selections=num_sel, temperature=1.0, use_gumbel_trick=False)
+
+        hlo_gumbel = jax.jit(sel_gumbel._select).lower(key, fitness).compile().as_text()
+        hlo_cdf = jax.jit(sel_cdf._select).lower(key, fitness).compile().as_text()
+        assert "searchsorted" not in hlo_gumbel
+        assert "searchsorted" in hlo_cdf
+
+        # Large-sample empirical frequency parity against exact Boltzmann softmax
+        n_draws = 20_000
+        expected = jax.nn.softmax(-fitness)
+        g_idx = RouletteSelection(
+            num_selections=n_draws, temperature=1.0, use_gumbel_trick=True, chunk_size=0
+        )._select(key, fitness)
+        c_idx = RouletteSelection(
+            num_selections=n_draws, temperature=1.0, use_gumbel_trick=False
+        )._select(key, fitness)
+        g_freq = jnp.bincount(g_idx, length=pop_size) / n_draws
+        c_freq = jnp.bincount(c_idx, length=pop_size) / n_draws
+        assert float(jnp.max(jnp.abs(g_freq - expected))) < 0.02
+        assert float(jnp.max(jnp.abs(c_freq - expected))) < 0.02
+
+    def test_gumbel_chunked_path_along_num_selections(self):
+        """Positive chunk_size < num_selections chunks cleanly without NaNs."""
+        fitness = jnp.arange(8.0)
+        sel = RouletteSelection(
+            num_selections=40, temperature=1.0, use_gumbel_trick=True, chunk_size=16
+        )
+        idx = sel._select(jr.PRNGKey(9), fitness)
+        assert idx.shape == (40,)
+        assert bool(jnp.all((idx >= 0) & (idx < 8)))
